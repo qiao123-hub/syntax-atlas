@@ -135,12 +135,21 @@
     css: 'css', html: 'html'
   };
 
-  /* 终端命令序列：shell 类语言但没有 shebang，那是敲给人看的命令，不是可执行脚本。
-     远程沙箱没有你的工具链（uv / cargo / sdkman / perf…），跑起来必然 command not found。 */
+  /* 终端命令序列：shell 类语言但依赖本机环境（包管理器、工具链、系统服务、本地文件），
+     远程沙箱里没有这些东西，点了运行只会得到 command not found。 */
   function isTerminalSeq(lang, src) {
     var l = String(lang || '').toLowerCase();
     if (!/^(bash|sh|shell|zsh|powershell|ps1|cmd|console|terminal)$/.test(l)) return false;
-    return !/^#!/.test(String(src || '').trim());
+    var s = String(src || '');
+    if (/^#!/.test(s.trim())) return false; // 带 shebang，是可执行脚本
+    // PowerShell / cmd 没有公开在线编译服务，命令一律按本机执行处理
+    if (/^(powershell|ps1|cmd)$/.test(l)) return true;
+
+    var local = /^\s*(sudo\s+)?(uv|pip3?|npm|yarn|pnpm|npx|cargo|go|apt|apt-get|brew|yum|dnf|pacman|gem|composer|sdk|dotnet|mvn|gradle|systemctl|journalctl|service|jcmd|jfr|jstack|jmap|perf|gdb|lldb|strace|ltrace|valgrind|docker|kubectl|helm|terraform|ssh|scp|rsync|curl|wget|make|cmake|gcc|cc|clang|javac|kotlinc|swiftc|rustc|ng|vite)\b/m;
+    if (local.test(s)) return true;
+    if (/^\s*\.\//m.test(s)) return true;       // ./app、./worker.sh 这类本地产物
+    if (/^\s*\([\w-]+\)/m.test(s)) return true; // (gdb) run、 (lldb) 这类交互提示符
+    return false;
   }
 
   function codeBlock(code) {
