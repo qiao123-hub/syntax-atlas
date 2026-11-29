@@ -309,7 +309,8 @@
         return;
       }
       slot.setAttribute('data-filled', '1');
-      slot.innerHTML = '<div class="lec lec--bgn">' + fn(prof, lang) + learnerNav(si, li) + '</div>';
+      var ex = S.exampleDeep ? S.exampleDeep(prof, ls.bgn, lang) : '';
+      slot.innerHTML = '<div class="lec lec--bgn">' + fn(prof, lang) + ex + learnerNav(si, li) + '</div>';
       return;
     }
 
