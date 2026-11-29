@@ -300,6 +300,13 @@
     if (!st || !st.lessons[li]) return;
     var ls = st.lessons[li];
 
+    /* L2-L5 需登录：未登录显示锁定墙 */
+    if (si > 0 && window.AUTH && !window.AUTH.isLogged()) {
+      slot.setAttribute('data-filled', '1');
+      slot.innerHTML = '<div class="lec lec--bgn">' + (window.SYNTAX.lockWall ? window.SYNTAX.lockWall('lesson') : '') + '</div>';
+      return;
+    }
+
     if (ls.bgn) {
       var fn = S.beginnerChapters && S.beginnerChapters[ls.bgn];
       var prof = window.BGN && window.BGN[lang.id];
