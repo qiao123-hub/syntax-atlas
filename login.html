@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>登录 / 注册 · SYNTAX</title>
 <meta name="description" content="登录 SYNTAX，解锁进阶课程与 AI 助教。">
-<link rel="stylesheet" href="assets/css/main.css?v=20261129m">
-<link rel="stylesheet" href="assets/css/auth.css?v=20261129m">
+<link rel="stylesheet" href="assets/css/main.css?v=20261129n">
+<link rel="stylesheet" href="assets/css/auth.css?v=20261129n">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2317160f'/%3E%3Ctext x='5' y='23' font-family='monospace' font-size='18' fill='%23f7f4ed'%3E%5B%5D%3C/text%3E%3C/svg%3E">
 </head>
 <body>
@@ -32,42 +32,68 @@
 <main>
   <div class="auth-wrap">
     <div class="auth-card">
-      <div class="auth-card__side">
-        <div class="auth-sidemark">[ ]</div>
-        <h2>解锁完整课程</h2>
-        <p>登录后即可阅读全部进阶章节，并随时向 AI 助教提问。</p>
-        <ul class="auth-benefits">
-          <li><b>L1 零基础十章</b> 人人可免费阅读</li>
-          <li><b>L2–L5 进阶内容</b> 登录后解锁</li>
-          <li><b>AI 助教</b> 结合当前章节答疑</li>
-          <li><b>学习进度</b> 跨章节持续记录</li>
-        </ul>
-        <div class="auth-mode" id="authModeNote"></div>
-      </div>
 
-      <div class="auth-card__main">
-        <div class="auth-tabs" role="tablist">
-          <button type="button" class="auth-tab is-active" data-tab="login" role="tab">登录</button>
-          <button type="button" class="auth-tab" data-tab="register" role="tab">注册</button>
+      <!-- 左侧：品牌与权益 -->
+      <aside class="auth-aside">
+        <div class="auth-aside__top">
+          <span class="auth-aside__eyebrow"><i></i> MEMBER ACCESS</span>
+          <span class="auth-aside__mark">[ ]</span>
         </div>
 
-        <form class="auth-form" id="loginForm">
-          <label>邮箱<input type="email" id="loginEmail" autocomplete="username" placeholder="you@example.com" required></label>
-          <label>密码<input type="password" id="loginPass" autocomplete="current-password" placeholder="至少 6 位" required></label>
-          <div class="auth-msg" id="loginMsg"></div>
-          <button type="submit" class="auth-submit" id="loginBtn">登录</button>
-        </form>
+        <div class="auth-aside__main">
+          <h2>解锁完整课程</h2>
+          <p class="auth-aside__desc">登录后即可阅读全部进阶章节，<br>并随时向 AI 助教提问。</p>
 
-        <form class="auth-form" id="regForm" hidden>
-          <label>邮箱<input type="email" id="regEmail" autocomplete="username" placeholder="you@example.com" required></label>
-          <label>密码<input type="password" id="regPass" autocomplete="new-password" placeholder="至少 6 位" required></label>
-          <label>确认密码<input type="password" id="regPass2" autocomplete="new-password" placeholder="再输一次" required></label>
-          <div class="auth-msg" id="regMsg"></div>
-          <button type="submit" class="auth-submit" id="regBtn">创建账号</button>
-        </form>
+          <ol class="auth-benefits">
+            <li><span class="auth-benefits__no">01</span><div><b>L1 零基础十章</b><small>对所有访客免费开放</small></div></li>
+            <li><span class="auth-benefits__no">02</span><div><b>L2–L5 进阶内容</b><small>登录后解锁全文</small></div></li>
+            <li><span class="auth-benefits__no">03</span><div><b>AI 助教</b><small>结合当前章节答疑</small></div></li>
+            <li><span class="auth-benefits__no">04</span><div><b>学习进度</b><small>跨章节持续记录</small></div></li>
+          </ol>
+        </div>
 
-        <p class="auth-foot">继续即表示你同意本站的使用条款。你的邮箱仅用于账号识别。</p>
-      </div>
+        <div class="auth-aside__foot" id="authModeNote"></div>
+      </aside>
+
+      <!-- 右侧：表单 -->
+      <section class="auth-main">
+        <div class="auth-main__inner">
+          <div class="auth-tabs" role="tablist">
+            <button type="button" class="auth-tab is-active" data-tab="login" role="tab">登录</button>
+            <button type="button" class="auth-tab" data-tab="register" role="tab">注册</button>
+          </div>
+
+          <form class="auth-form" id="loginForm">
+            <div class="auth-form__hd"><h3>欢迎回来</h3><p>输入账号信息，继续你的学习。</p></div>
+            <label class="auth-field"><span>邮箱</span>
+              <input type="email" id="loginEmail" autocomplete="username" placeholder="you@example.com" required>
+            </label>
+            <label class="auth-field"><span>密码</span>
+              <input type="password" id="loginPass" autocomplete="current-password" placeholder="请输入密码" required>
+            </label>
+            <div class="auth-msg" id="loginMsg"></div>
+            <button type="submit" class="auth-submit" id="loginBtn">登录 <span class="arw">→</span></button>
+          </form>
+
+          <form class="auth-form" id="regForm" hidden>
+            <div class="auth-form__hd"><h3>创建账号</h3><p>只需邮箱，一分钟即可开始。</p></div>
+            <label class="auth-field"><span>邮箱</span>
+              <input type="email" id="regEmail" autocomplete="username" placeholder="you@example.com" required>
+            </label>
+            <label class="auth-field"><span>密码</span>
+              <input type="password" id="regPass" autocomplete="new-password" placeholder="至少 6 位" required>
+            </label>
+            <label class="auth-field"><span>确认密码</span>
+              <input type="password" id="regPass2" autocomplete="new-password" placeholder="再输入一次密码" required>
+            </label>
+            <div class="auth-msg" id="regMsg"></div>
+            <button type="submit" class="auth-submit" id="regBtn">创建账号 <span class="arw">→</span></button>
+          </form>
+
+          <p class="auth-foot">继续即表示你同意本站的使用条款。你的邮箱仅用于账号识别。</p>
+        </div>
+      </section>
+
     </div>
   </div>
 </main>
@@ -81,9 +107,9 @@
   </div>
 </footer>
 
-<script src="assets/js/auth-config.js?v=20261129m"></script>
-<script src="assets/js/auth.js?v=20261129m"></script>
-<script src="assets/js/auth-gate.js?v=20261129m"></script>
-<script src="assets/js/page-login.js?v=20261129m"></script>
+<script src="assets/js/auth-config.js?v=20261129n"></script>
+<script src="assets/js/auth.js?v=20261129n"></script>
+<script src="assets/js/auth-gate.js?v=20261129n"></script>
+<script src="assets/js/page-login.js?v=20261129n"></script>
 </body>
 </html>
