@@ -135,15 +135,26 @@
     css: 'css', html: 'html'
   };
 
+  /* 终端命令序列：shell 类语言但没有 shebang，那是敲给人看的命令，不是可执行脚本。
+     远程沙箱没有你的工具链（uv / cargo / sdkman / perf…），跑起来必然 command not found。 */
+  function isTerminalSeq(lang, src) {
+    var l = String(lang || '').toLowerCase();
+    if (!/^(bash|sh|shell|zsh|powershell|ps1|cmd|console|terminal)$/.test(l)) return false;
+    return !/^#!/.test(String(src || '').trim());
+  }
+
   function codeBlock(code) {
     if (!code) return '';
     var lang = code.lang || 'js';
-    var label = String(lang).toUpperCase();
-    var runnable = true;
-    return '<div class="code" data-lang="' + esc(lang) + '">' +
+    var term = isTerminalSeq(lang, code.src);
+    var label = term ? 'TERMINAL' : String(lang).toUpperCase();
+    var runnable = !term;
+    return '<div class="code" data-lang="' + esc(lang) + '"' + (term ? ' data-term="1"' : '') + '>' +
       '<div class="code__bar"><span>' + esc(label) + '</span>' +
       '<span class="code__acts">' +
-        (runnable ? '<button class="code__run" type="button" data-run>▶ 运行</button>' : '') +
+        (term
+          ? '<span class="code__tag">终端命令 · 复制到本机执行</span>'
+          : '<button class="code__run" type="button" data-run>▶ 运行</button>') +
         '<button class="code__copy" type="button" data-copy>复制</button>' +
       '</span></div>' +
       '<pre><code>' + highlight(code.src || '', lang) + '</code></pre>' +

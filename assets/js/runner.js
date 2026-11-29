@@ -104,6 +104,10 @@
     if (res.note) parts.push('// ' + res.note);
     if (res.out) parts.push(res.out);
     if (res.err) parts.push((res.ok === false ? '✗ 编译/运行错误\n' : '⚠ stderr\n') + res.err);
+    if (res.err && /command not found|not recognized as|No such file or directory|Permission denied/i.test(res.err)) {
+      parts.push('// 这段命令依赖你本机的工具链或文件（uv / cargo / sdkman / perf / 项目源码等），\n' +
+        '// 远程沙箱不提供这些环境。把上面的命令复制到本机终端执行即可，这里的报错属正常现象。');
+    }
     out.textContent = parts.length ? parts.join('\n\n') : '(没有输出)';
   }
 

@@ -1017,6 +1017,11 @@ section { position: relative; }
 }
 .code__run:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
 .code__run:disabled { opacity: .5; cursor: wait; }
+.code__tag {
+  font-family: var(--mono); font-size: 9px; letter-spacing: .09em;
+  color: #8c8676; padding: 3px 8px; border: 1px dashed rgba(255,255,255,.14);
+  white-space: nowrap;
+}
 .code__out {
   font-family: var(--mono); font-size: 12px; line-height: 1.8;
   color: #d8d3c5; background: #100f0d; padding: 14px 18px;
