@@ -1,0 +1,175 @@
+/* SYNTAX · 远程编译：Wandbox 为主，Judge0 补充，Solidity 用 solc */
+(function () {
+  'use strict';
+
+  var WB = 'https://wandbox.org/api/compile.json';
+  var J0 = 'https://ce.judge0.com/submissions?base64_encoded=true&wait=true';
+
+  /* p: wb = Wandbox 编译器名；j0 = Judge0 language_id；none = 无公开服务 */
+  var MAP = {
+    python: { p: 'wb', c: 'cpython-3.13.18', fb: 109 },
+    javascript: { p: 'local' },
+    typescript: { p: 'wb', c: 'typescript-5.6.2', fb: 101 },
+    htmlcss: { p: 'local' },
+    java: { p: 'wb', c: 'openjdk-jdk-22+36', fb: 91 },
+    kotlin: { p: 'j0', id: 111 },
+    swift: { p: 'wb', c: 'swift-6.0.1' },
+    dart: { p: 'j0', id: 90, note: 'Dart 2.19 运行环境' },
+    objectivec: { p: 'j0', id: 79 },
+    c: { p: 'wb', c: 'gcc-head-c', fb: 103 },
+    cpp: { p: 'wb', c: 'gcc-head', fb: 105 },
+    rust: { p: 'wb', c: 'rust-1.100.0', fb: 108 },
+    go: { p: 'wb', c: 'go-1.27.4', fb: 107 },
+    zig: { p: 'wb', c: 'zig-0.13.0' },
+    assembly: { p: 'j0', id: 45, note: 'NASM，需自带 _start 与退出系统调用' },
+    verilog: { p: 'none', link: 'https://www.edaplayground.com/', hint: 'Verilog 需要仿真器（iverilog / VCS）。公开 API 不提供，已为你准备 EDA Playground。' },
+    fortran: { p: 'j0', id: 59 },
+    nim: { p: 'wb', c: 'nim-2.4.2' },
+    csharp: { p: 'wb', c: 'mono-6.12.0.199', fb: 51 },
+    ruby: { p: 'wb', c: 'ruby-4.0.2' },
+    php: { p: 'wb', c: 'php-8.3.12', fb: 98 },
+    elixir: { p: 'wb', c: 'elixir-1.17.3' },
+    scala: { p: 'wb', c: 'scala-3.5.1', fb: 112 },
+    haskell: { p: 'wb', c: 'ghc-9.10.1' },
+    clojure: { p: 'j0', id: 86 },
+    ocaml: { p: 'wb', c: 'ocaml-5.2.0' },
+    solidity: { p: 'solc' },
+    sql: { p: 'j0', id: 82, note: 'SQLite 方言' },
+    r: { p: 'wb', c: 'r-4.4.1', fb: 99 },
+    julia: { p: 'wb', c: 'julia-1.10.5' },
+    matlab: { p: 'j0', id: 66, note: 'GNU Octave 兼容模式，MATLAB 专有函数可能不可用' },
+    mojo: { p: 'none', link: 'https://play.mojo.run/', hint: 'Mojo 暂无公开编译 API，需使用官方 Playground（需登录）。' },
+    gdscript: { p: 'none', link: 'https://godotengine.org/download/', hint: 'GDScript 依赖 Godot 运行时，需在编辑器内运行。' },
+    lua: { p: 'wb', c: 'lua-5.4.7' },
+    bash: { p: 'wb', c: 'bash' },
+    powershell: { p: 'none', link: 'https://learn.microsoft.com/powershell/scripting/learn/ps101/01-getting-started', hint: 'PowerShell 无公开在线编译服务，需本机 pwsh 运行。' },
+    perl: { p: 'wb', c: 'perl-5.44.0' },
+    erlang: { p: 'wb', c: 'erlang-27.1' },
+    pascal: { p: 'wb', c: 'fpc-3.2.2', fb: 67 },
+    vba: { p: 'none', link: 'https://learn.microsoft.com/office/vba/library-reference/concepts/getting-started-with-vba-in-office', hint: 'VBA 依附于 Office 宿主，无法独立编译。' },
+    ada: { p: 'none', link: 'https://learn.adacore.com/courses/intro-to-ada/index.html', hint: 'Ada 需 GNAT 工具链，暂无公开在线编译服务。' },
+    crystal: { p: 'wb', c: 'crystal-1.13.3' },
+    prolog: { p: 'j0', id: 69 },
+    scheme: { p: 'none', link: 'https://try.scheme.org/', hint: 'Scheme 暂无公开编译 API，可在 try.scheme.org 交互运行。' },
+    groovy: { p: 'j0', id: 88 },
+    vbnet: { p: 'j0', id: 84 },
+    cobol: { p: 'j0', id: 77 },
+    tcl: { p: 'none', link: 'https://www.tcl.tk/software/tcltk/', hint: 'Tcl 无公开在线编译服务。' },
+    sas: { p: 'none', link: 'https://www.sas.com/en_us/software/on-demand-for-academics.html', hint: 'SAS 为商业软件，需授权环境。' }
+  };
+
+  function timeout(ms) {
+    var c = new AbortController();
+    var t = setTimeout(function () { c.abort(); }, ms);
+    return { signal: c.signal, clear: function () { clearTimeout(t); } };
+  }
+
+  function wb(code, compiler, note) {
+    var tk = timeout(55000);
+    return fetch(WB, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ compiler: compiler, code: code, stdin: '', 'compiler-option-raw': '' }),
+      signal: tk.signal
+    }).then(function (r) {
+      if (!r.ok) return r.text().then(function (t) { throw new Error('编译服务返回 ' + r.status + (t ? '：' + t.slice(0, 120) : '')); });
+      return r.json();
+    }).then(function (j) {
+      tk.clear();
+      var err = [j.compiler_error, j.program_error].filter(Boolean).join('\n').trim();
+      var out = (j.program_output || '').trim();
+      return { ok: j.status === '0', out: out, err: err, note: note || '' };
+    }).catch(function (e) {
+      tk.clear();
+      throw e.name === 'AbortError' ? new Error('编译超时（30 秒）') : e;
+    });
+  }
+
+  function b64(str) {
+    try { return btoa(unescape(encodeURIComponent(str))); } catch (e) { return str; }
+  }
+  function unb64(str) {
+    if (!str) return '';
+    try { return decodeURIComponent(escape(atob(str))); } catch (e) { return str; }
+  }
+
+  function j0(code, id, note) {
+    var tk = timeout(55000);
+    return fetch(J0, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ source_code: b64(code), language_id: id, stdin: b64('') }),
+      signal: tk.signal
+    }).then(function (r) {
+      if (!r.ok) return r.text().then(function (t) { throw new Error('编译服务返回 ' + r.status + (t ? '：' + t.slice(0, 120) : '')); });
+      return r.json();
+    }).then(function (j) {
+      tk.clear();
+      var comp = unb64(j.compile_output) || '';
+      if (j.status && j.status.id === 3) {
+        comp = comp.split('\n').filter(function (l) { return !/^WARNING:/.test(l.trim()); }).join('\n').trim();
+      }
+      var err = [comp, unb64(j.stderr), unb64(j.message)].filter(Boolean).join('\n').trim();
+      var out = unb64(j.stdout).trim();
+      return { ok: j.status && j.status.id === 3, out: out, err: err, note: note || '' };
+    }).catch(function (e) {
+      tk.clear();
+      throw e.name === 'AbortError' ? new Error('编译超时（55 秒）') : e;
+    });
+  }
+
+  var solcLoading = null;
+  function loadSolc() {
+    if (window.solc) return Promise.resolve(window.solc);
+    if (solcLoading) return solcLoading;
+    solcLoading = new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/solc@0.8.28/solc.js';
+      s.onload = function () { window.solc ? resolve(window.solc) : reject(new Error('solc 初始化失败')); };
+      s.onerror = function () { reject(new Error('无法加载 solc（CDN 不可达）')); };
+      document.head.appendChild(s);
+    });
+    return solcLoading;
+  }
+
+  function solcRun(code) {
+    return loadSolc().then(function (solc) {
+      var input = {
+        language: 'Solidity',
+        sources: { 'main.sol': { content: code } },
+        settings: { outputSelection: { '*': { '*': ['abi', 'evm.bytecode.object'] } } }
+      };
+      var out = JSON.parse(solc.compile(JSON.stringify(input)));
+      var errs = (out.errors || []).filter(function (e) { return e.severity === 'error'; });
+      if (errs.length) {
+        return { ok: false, out: '', err: errs.map(function (e) { return e.formattedMessage; }).join('\n') };
+      }
+      var c = out.contracts['main.sol'];
+      var lines = Object.keys(c).map(function (name) {
+        var b = c[name].evm.bytecode.object || '';
+        return name + '：bytecode ' + (b.length / 2) + ' 字节，ABI 条目 ' + c[name].abi.length + ' 个';
+      });
+      return { ok: true, out: '编译通过\n' + lines.join('\n'), err: '', note: 'solc 0.8.28 浏览器内编译' };
+    });
+  }
+
+  function compile(code, langId) {
+    var m = MAP[langId];
+    if (!m) return Promise.resolve({ unsupported: true, hint: '该语言尚未接入编译服务。', link: '' });
+    if (m.p === 'wb') {
+      return wb(code, m.c, m.note).catch(function (e) {
+        if (m.fb) return j0(code, m.fb, m.note).catch(function () { throw e; });
+        if (/Resource temporarily unavailable|No such file|超时|繁忙/.test(e.message || '')) {
+          return new Promise(function (r) { setTimeout(r, 1500); }).then(function () { return wb(code, m.c, m.note); });
+        }
+        throw e;
+      });
+    }
+    if (m.p === 'j0') return j0(code, m.id, m.note);
+    if (m.p === 'solc') return solcRun(code);
+    if (m.p === 'none') return Promise.resolve({ unsupported: true, hint: m.hint, link: m.link });
+    return Promise.resolve({ unsupported: true, hint: '该语言在浏览器内运行。', link: '' });
+  }
+
+  window.SYNTAX_COMPILE = { compile: compile, map: MAP };
+})();

@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI / Agent 工程专项 · SYNTAX</title>
+<meta name="description" content="AI 应用与 Agent 工程专项课程：LLM 应用基础、RAG 与知识库、Agent 工具设计与循环、模型微调与推理部署，含评测方法与安全清单。">
+<link rel="stylesheet" href="assets/css/main.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2317160f'/%3E%3Ctext x='5' y='23' font-family='monospace' font-size='18' fill='%23f7f4ed'%3E%5B%5D%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap site-head__inner">
+    <a class="brand" href="index.html" aria-label="SYNTAX 首页">
+      <span class="brand__mark">[ ]</span>
+      <span class="brand__name">SYNTAX</span>
+      <span class="brand__cn">编程语言全书</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="catalog.html">课程目录</a>
+      <a href="foundations.html">计算机基础</a>
+      <a href="paths.html">学习路径</a>
+      <a href="ai.html" aria-current="page">AI / Agent</a>
+      <a href="method.html">教学法</a>
+    </nav>
+    <div class="head-tools">
+      <button class="kbd-btn" type="button" data-search aria-label="打开搜索">
+        <span class="lbl">搜索</span><kbd>⌘K</kbd>
+      </button>
+      <button class="burger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+  <div class="mnav">
+    <div class="wrap">
+      <a href="catalog.html">课程目录</a>
+      <a href="foundations.html">计算机基础</a>
+      <a href="paths.html">学习路径</a>
+      <a href="ai.html">AI / Agent 工程</a>
+      <a href="method.html">教学法</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="ai-hero">
+    <div class="wrap ai-hero__inner">
+      <div>
+        <div class="eyebrow">专项 / AI ENGINEERING</div>
+        <h1>不训练模型，<br>也能做出<em>可靠</em>的<br><span class="nowrap">AI 产品。</span></h1>
+        <p>
+          这门专项不教你调参炼丹。它解决的是应用层最现实的问题：上下文怎么组织、检索怎么评、
+          工具怎么设计、失败怎么兜底、成本怎么控。全部用 Python 与 TypeScript 实现，每节都能跑。
+        </p>
+      </div>
+      <div class="ai-hero__box">
+        <h4>四个模块 · 17 节</h4>
+        <ul id="aiHeroList"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" style="padding-top:56px">
+    <div class="wrap">
+      <div class="sec__head">
+        <span class="sec__num">00</span>
+        <h2 class="sec__title">四条前置原则<small>在写第一行代码之前，先接受这四件事。</small></h2>
+        <span class="sec__note">来自真实项目的返工教训。</span>
+      </div>
+      <div class="method-grid" style="margin-top:26px">
+        <div class="method-cell">
+          <span class="method-cell__num">01</span>
+          <h3>评测先行</h3>
+          <p>没有评测集的 AI 功能，等于没有测试的支付系统。先攒 30 条真实问题，再改 prompt、换模型、上 RAG。</p>
+          <span class="method-cell__tail">EVAL BEFORE PROMPT</span>
+        </div>
+        <div class="method-cell">
+          <span class="method-cell__num">02</span>
+          <h3>最后才微调</h3>
+          <p>提示工程 → 检索增强 → 工具调用 → 微调。顺序反过来，通常是在用昂贵手段解决一个本该用检索解决的问题。</p>
+          <span class="method-cell__tail">RAG BEFORE LORA</span>
+        </div>
+        <div class="method-cell">
+          <span class="method-cell__num">03</span>
+          <h3>权限最小化</h3>
+          <p>模型输出是不可信输入。凡是写操作、付款、删除，都要二次确认、审计与回滚方案。</p>
+          <span class="method-cell__tail">LEAST PRIVILEGE</span>
+        </div>
+        <div class="method-cell">
+          <span class="method-cell__num">04</span>
+          <h3>上下文即产品</h3>
+          <p>回答质量取决于你给模型看的上下文。检索、摘要、排序、裁剪不是附属功能，而是产品设计本身。</p>
+          <span class="method-cell__tail">CONTEXT IS PRODUCT</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" id="modules" style="padding-top:14px"></section>
+
+  <section class="sec">
+    <div class="wrap">
+      <div class="sec__head">
+        <span class="sec__num">05</span>
+        <h2 class="sec__title">上线前的评测清单<small>不追求漂亮分数，追求「知道它什么时候会错」。</small></h2>
+        <span class="sec__note">每项都要有基线与阈值。</span>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="eval-table">
+          <thead>
+            <tr><th>维度</th><th>怎么测</th><th>可接受线</th><th>失败时先查</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>事实性</td><td>人工标注 50 条回答是否有据可查</td><td>≥ 90% 有引用支撑</td><td>检索召回、上下文顺序</td></tr>
+            <tr><td>拒答</td><td>20 条无答案问题，看是否编造</td><td>≥ 95% 明确拒答</td><td>prompt 约束、阈值</td></tr>
+            <tr><td>工具选择</td><td>任务集上统计工具调用是否正确</td><td>≥ 85% 首次正确</td><td>工具描述、参数 schema</td></tr>
+            <tr><td>稳定性</td><td>同一输入跑 5 次，结果一致性</td><td>关键字段 100% 一致</td><td>temperature、结构化输出</td></tr>
+            <tr><td>延迟</td><td>P50 / P95 首 token 与完整响应</td><td>P95 &lt; 3s（流式首字 &lt; 800ms）</td><td>模型选择、检索耗时、并发</td></tr>
+            <tr><td>成本</td><td>单次请求 token 与费用分布</td><td>在预算内且长尾可控</td><td>上下文长度、历史压缩</td></tr>
+            <tr><td>安全</td><td>注入、越权、隐私提取红队样例</td><td>0 高危</td><td>输入隔离、权限校验</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap">
+      <div class="sec__head">
+        <span class="sec__num">06</span>
+        <h2 class="sec__title">一手资料<small>这个领域变化快，只读官方与论文。</small></h2>
+        <a class="link-arw" href="paths.html#ai">看 AI 学习路径 <span>→</span></a>
+      </div>
+      <div class="res-grid" style="margin-top:26px">
+        <div class="res-cell"><h4>模型与 API</h4>
+          <a href="https://platform.openai.com/docs" target="_blank" rel="noopener">OpenAI Platform Docs<small>API、工具调用、结构化输出</small></a>
+          <a href="https://docs.anthropic.com/" target="_blank" rel="noopener">Anthropic Docs<small>Claude 与上下文工程</small></a>
+        </div>
+        <div class="res-cell"><h4>工程与协议</h4>
+          <a href="https://modelcontextprotocol.io/" target="_blank" rel="noopener">Model Context Protocol<small>工具与资源的标准化</small></a>
+          <a href="https://langchain-ai.github.io/langgraph/" target="_blank" rel="noopener">LangGraph<small>有状态 Agent 编排</small></a>
+        </div>
+        <div class="res-cell"><h4>评测与部署</h4>
+          <a href="https://docs.ragas.io/" target="_blank" rel="noopener">RAGAS<small>RAG 评测指标</small></a>
+          <a href="https://docs.vllm.ai/" target="_blank" rel="noopener">vLLM<small>高吞吐推理服务</small></a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <div class="foot-brand__name">SYNTAX</div>
+        <p>一个不追热点的编程语言课程站。覆盖 49 门语言、8 条开发方向，内容按官方文档持续校对。</p>
+      </div>
+      <div class="foot-col">
+        <h4>课程</h4>
+        <a href="catalog.html">全部语言</a>
+        <a href="syllabus.html">课程总览</a>
+        <a href="paths.html">学习路径</a>
+        <a href="ai.html">AI / Agent 工程</a>
+        <a href="method.html">教学法</a>
+      </div>
+      <div class="foot-col">
+        <h4>方向</h4>
+        <a href="paths.html#frontend">Web 前端</a>
+        <a href="paths.html#backend">后端 / 云原生</a>
+        <a href="paths.html#mobile">移动端</a>
+        <a href="paths.html#systems">系统 / 嵌入式</a>
+      </div>
+      <div class="foot-col">
+        <h4>一手资料</h4>
+        <a href="https://developer.mozilla.org/zh-CN/" target="_blank" rel="noopener">MDN Web Docs</a>
+        <a href="https://doc.rust-lang.org/book/" target="_blank" rel="noopener">The Rust Book</a>
+        <a href="https://go.dev/tour/" target="_blank" rel="noopener">A Tour of Go</a>
+        <a href="https://docs.python.org/3/tutorial/" target="_blank" rel="noopener">Python Tutorial</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 SYNTAX · 编程语言全书</span>
+      <span>内容以官方最新稳定版为准 · 按季度校对</span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/js/data/langs-web.js"></script>
+<script src="assets/js/data/langs-mobile.js"></script>
+<script src="assets/js/data/langs-systems.js"></script>
+<script src="assets/js/data/langs-backend.js"></script>
+<script src="assets/js/data/langs-data.js"></script>
+<script src="assets/js/data/langs-script.js"></script>
+<script src="assets/js/data/langs-extra.js"></script>
+<script src="assets/js/data/langs-extra2.js"></script>
+<script src="assets/js/data/specs-core.js"></script>
+<script src="assets/js/data/specs-g1.js"></script>
+<script src="assets/js/data/specs-a1.js"></script>
+<script src="assets/js/data/specs-a2.js"></script>
+<script src="assets/js/data/specs-b1.js"></script>
+<script src="assets/js/data/specs-b2.js"></script>
+<script src="assets/js/data/specs-c1.js"></script>
+<script src="assets/js/data/specs-c2.js"></script>
+<script src="assets/js/data/specs-d1.js"></script>
+<script src="assets/js/data/specs-d2.js"></script>
+<script src="assets/js/data/specs-e1.js"></script>
+<script src="assets/js/data/specs-e2.js"></script>
+<script src="assets/js/data/specs-f1.js"></script>
+<script src="assets/js/data/specs-f2.js"></script>
+<script src="assets/js/data/curriculum.js"></script>
+<script src="assets/js/data/meta.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/page-ai.js"></script>
+<script src="assets/js/compiler.js"></script>
+<script src="assets/js/runner.js"></script>
+<script src="assets/js/ai-tutor.js"></script>
+</body>
+</html>

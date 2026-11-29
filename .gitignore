@@ -1,0 +1,6 @@
+.codebuddy/
+.cloudstudio
+syntax-atlas.zip
+.DS_Store
+node_modules/
+*.log

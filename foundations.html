@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>计算机基础 · SYNTAX</title>
+<meta name="description" content="编程之前必须懂的计算机基础：CPU 与指令、编码、内存层次、操作系统、进程线程、虚拟内存、数据结构与算法、网络协议、数据库、Git、测试、可观测性与安全。38 节通识课。">
+<link rel="stylesheet" href="assets/css/main.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2317160f'/%3E%3Ctext x='5' y='23' font-family='monospace' font-size='18' fill='%23f7f4ed'%3E%5B%5D%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap site-head__inner">
+    <a class="brand" href="index.html" aria-label="SYNTAX 首页">
+      <span class="brand__mark">[ ]</span>
+      <span class="brand__name">SYNTAX</span>
+      <span class="brand__cn">编程语言全书</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="catalog.html">课程目录</a>
+      <a href="foundations.html" aria-current="page">计算机基础</a>
+      <a href="paths.html">学习路径</a>
+      <a href="ai.html">AI / Agent</a>
+      <a href="method.html">教学法</a>
+    </nav>
+    <div class="head-tools">
+      <button class="kbd-btn" type="button" data-search aria-label="打开搜索">
+        <span class="lbl">搜索</span><kbd>⌘K</kbd>
+      </button>
+      <button class="burger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+  <div class="mnav">
+    <div class="wrap">
+      <a href="catalog.html">课程目录</a>
+      <a href="foundations.html">计算机基础</a>
+      <a href="paths.html">学习路径</a>
+      <a href="ai.html">AI / Agent 工程</a>
+      <a href="method.html">教学法</a>
+      <a href="syllabus.html">课程总览</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="page-head">
+    <div class="wrap">
+      <div class="page-head__label">FOUNDATIONS <span>/ 计算机基础</span></div>
+      <h1>在写代码之前，<br>先把计算机<span class="nowrap"><em>搞懂</em>。</span></h1>
+      <p class="page-head__lede">38 节通识课，从晶体管、二进制、内存层次，一直到进程调度、TCP 握手、索引结构和 Web 安全。不教你某个框架，只讲那些十年后仍然成立的东西。</p>
+      <div class="syl-stats" id="fdStats"></div>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <div class="fd-grid" id="fdGrid"></div>
+  </section>
+
+  <div class="wrap" id="fdChapters"></div>
+
+  <section class="wrap" style="margin-top:80px">
+    <div class="detail-sec__head"><h2>怎么用这组课</h2><span>HOW TO USE</span></div>
+    <div class="rel-grid" style="grid-template-columns:repeat(3,1fr)">
+      <div class="rel-cell" style="cursor:default">
+        <div><div class="rel-cell__name">零基础</div><div class="rel-cell__desc">按 01 → 07 顺序读，每节先看导读，再动手做作业。不要跳过 02（操作系统），它是后面所有排障的地基。</div></div>
+      </div>
+      <div class="rel-cell" style="cursor:default">
+        <div><div class="rel-cell__name">有经验</div><div class="rel-cell__desc">直接跳到你不确定的部分：缓存一致性、MVCC、TLS、死锁。每节的「常见坑」通常就是线上事故的复盘。</div></div>
+      </div>
+      <div class="rel-cell" style="cursor:default">
+        <div><div class="rel-cell__name">配合语言课</div><div class="rel-cell__desc">学到语言的内存模型或并发时，回到对应章节对照。基础课给机制，语言课给表达方式，两边一起看才闭环。</div></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <div class="foot-brand__name">SYNTAX</div>
+        <p>一个不追热点的编程课程站。语言课讲表达，基础课讲机制，两条线一起走。</p>
+      </div>
+      <div class="foot-col">
+        <h4>课程</h4>
+        <a href="catalog.html">全部语言</a>
+        <a href="foundations.html">计算机基础</a>
+        <a href="syllabus.html">课程总览</a>
+        <a href="paths.html">学习路径</a>
+        <a href="ai.html">AI / Agent 工程</a>
+      </div>
+      <div class="foot-col">
+        <h4>方向</h4>
+        <a href="paths.html#frontend">Web 前端</a>
+        <a href="paths.html#backend">后端 / 云原生</a>
+        <a href="paths.html#mobile">移动端</a>
+        <a href="paths.html#systems">系统 / 嵌入式</a>
+      </div>
+      <div class="foot-col">
+        <h4>一手资料</h4>
+        <a href="https://developer.mozilla.org/zh-CN/" target="_blank" rel="noopener">MDN Web Docs</a>
+        <a href="https://www.csapp.cs.cmu.edu/" target="_blank" rel="noopener">CS:APP</a>
+        <a href="https://pages.cs.wisc.edu/~remzi/OSTEP/" target="_blank" rel="noopener">OSTEP</a>
+        <a href="https://beej.us/guide/bgnet/" target="_blank" rel="noopener">Beej 网络编程</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 SYNTAX · 编程语言全书</span>
+      <span>内容以官方最新稳定版为准 · 按季度校对</span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/js/data/langs-web.js"></script>
+<script src="assets/js/data/langs-mobile.js"></script>
+<script src="assets/js/data/langs-systems.js"></script>
+<script src="assets/js/data/langs-backend.js"></script>
+<script src="assets/js/data/langs-data.js"></script>
+<script src="assets/js/data/langs-script.js"></script>
+<script src="assets/js/data/langs-extra.js"></script>
+<script src="assets/js/data/langs-extra2.js"></script>
+<script src="assets/js/data/meta.js"></script>
+<script src="assets/js/data/foundations.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/page-foundations.js"></script>
+<script src="assets/js/compiler.js"></script>
+<script src="assets/js/runner.js"></script>
+<script src="assets/js/ai-tutor.js"></script>
+</body>
+</html>

@@ -1,0 +1,229 @@
+/* 语言详情页 */
+(function () {
+  'use strict';
+  var S = window.SYNTAX;
+  var LANGS = S.LANGS;
+  var params = new URLSearchParams(location.search);
+  var id = params.get('lang');
+  var lang = S.langById(id);
+
+  if (!lang) {
+    var body = document.getElementById('detail');
+    body.innerHTML = '<div class="empty" style="padding:100px 0"><b>没有找到这门课</b>' +
+      '链接可能过期了。去 <a href="catalog.html" style="border-bottom:1px solid var(--accent);color:var(--accent)">课程目录</a> 重新选择。' +
+      '</div>';
+    document.title = '课程未找到 · SYNTAX';
+    var h1 = document.getElementById('langName');
+    if (h1) h1.textContent = '404';
+    var pos = document.getElementById('langPos');
+    if (pos) pos.textContent = '这门课不在目录里。可能是链接拼写有误，或者课程已合并到其他条目。';
+    var crumb = document.getElementById('crumbName');
+    if (crumb) crumb.textContent = '未找到';
+    document.getElementById('langTags').innerHTML = '';
+    document.getElementById('langMeta').innerHTML = '';
+    document.querySelector('.progress-box').style.display = 'none';
+    return;
+  }
+
+  var total = S.totalLessons(lang);
+  var curDone = S.progress.count(lang.id);
+
+  /* ---------- 头部 ---------- */
+  document.title = lang.name + ' 课程 · SYNTAX 编程语言全书';
+  var desc = document.querySelector('meta[name="description"]');
+  if (desc) desc.setAttribute('content', lang.name + ' 系统课程：' + lang.positioning + '。' + total + ' 节分阶段课程，含代码、常见坑、作业与官方文档索引。');
+
+  document.getElementById('crumbName').textContent = lang.name;
+  var h1 = document.getElementById('langName');
+  h1.innerHTML = S.esc(lang.name) + '<span id="langCn">' + (lang.cn ? ' / ' + S.esc(lang.cn) : '') + '</span>';
+  document.getElementById('langPos').textContent = lang.positioning + '。' + lang.blurb;
+
+  document.getElementById('langTags').innerHTML =
+    lang.tags.map(function (t, i) {
+      return '<span class="chip' + (i === 0 ? ' chip--accent' : '') + '">' + S.esc(t) + '</span>';
+    }).join('') +
+    (lang.depth === 'full'
+      ? '<span class="chip chip--pine">深度课程</span>'
+      : '<span class="chip">精讲课程</span>');
+
+  function diffBars(n) {
+    var out = '<span class="diff">';
+    for (var i = 1; i <= 4; i++) out += '<i class="' + (i <= n ? 'on' : '') + '"></i>';
+    return out + '</span>';
+  }
+
+  document.getElementById('langMeta').innerHTML =
+    '<div class="lang-meta__row"><dt>难度</dt><dd style="display:flex;align-items:center;gap:8px;justify-content:flex-end">' + diffBars(lang.difficulty) + ' ' + S.difficultyLabel(lang.difficulty) + '</dd></div>' +
+    '<div class="lang-meta__row"><dt>版本基线</dt><dd>' + S.esc(lang.version) + '</dd></div>' +
+    '<div class="lang-meta__row"><dt>类型系统</dt><dd>' + S.esc(lang.typing) + '</dd></div>' +
+    '<div class="lang-meta__row"><dt>编程范式</dt><dd style="max-width:180px">' + S.esc(lang.paradigm) + '</dd></div>' +
+    '<div class="lang-meta__row"><dt>首发年份</dt><dd>' + lang.year + '</dd></div>' +
+    '<div class="lang-meta__row"><dt>课程体量</dt><dd>' + lang.curriculum.length + ' 阶段 / ' + total + ' 节</dd></div>';
+
+  /* ---------- 进度 ---------- */
+  function updateProgress() {
+    var n = S.progress.count(lang.id);
+    var pct = total ? Math.min(100, Math.round(n / total * 100)) : 0;
+    document.getElementById('progressText').textContent = n + ' / ' + total + '　' + pct + '%';
+    document.getElementById('progressFill').style.width = pct + '%';
+    Array.prototype.forEach.call(document.querySelectorAll('[data-done]'), function (b) {
+      var done = S.progress.isDone(lang.id, b.getAttribute('data-done'));
+      b.classList.toggle('on', done);
+      b.textContent = done ? '已完成' : '标记完成';
+    });
+  }
+
+  /* ---------- 教师按 ---------- */
+  var noteHtml = '';
+  if (lang.teacherNote) {
+    noteHtml =
+      '<section class="detail-sec" id="note" style="padding-top:34px">' +
+        '<div class="teacher-note">' + lang.teacherNote +
+          '<span class="teacher-note__sign">— 讲师按 · ' + S.esc(lang.name) + ' 课程</span>' +
+        '</div>' +
+        '<div style="margin-top:22px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">' +
+          '<span class="filter-label">适用场景</span>' +
+          lang.useCases.map(function (u) { return '<span class="chip">' + S.esc(u) + '</span>'; }).join('') +
+        '</div>' +
+      '</section>';
+  }
+
+  /* ---------- 课程 ---------- */
+  var coreNote = lang.depth === 'core'
+    ? '<div style="margin-top:26px;padding:14px 18px;background:var(--paper-2);border-left:2px solid var(--pine);font-size:12.5px;line-height:1.8;color:var(--ink-2);max-width:78ch">' +
+      '<b style="font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;color:var(--pine);text-transform:uppercase;margin-right:8px">精讲版</b>' +
+      '本课用 ' + total + ' 节建立语言的核心心智模型与工程要点，配套项目阶梯与扩展清单；适合作为第二语言、选修或团队内部分享。需要逐章全覆盖时，按页末「官方文档」顺序补读。</div>'
+    : '';
+
+  var curHtml = '<section class="detail-sec" id="curriculum">' +
+    '<div class="detail-sec__head"><h2>课程大纲</h2><span>' + lang.curriculum.length + ' STAGES / ' + total + ' LESSONS</span></div>';
+
+  lang.curriculum.forEach(function (stage, si) {
+    curHtml += '<div class="stage">' +
+      '<div class="stage__head">' +
+        '<span class="stage__no">' + String(si + 1).padStart(2, '0') + '</span>' +
+        '<div><div class="stage__title">' + S.esc(stage.title) + '</div>' +
+        '<div class="stage__goal">' + S.esc(stage.goal) + '</div></div>' +
+        '<span class="stage__count">' + stage.lessons.length + ' 节</span>' +
+      '</div>';
+
+    stage.lessons.forEach(function (ls, li) {
+      var key = si + '-' + li;
+      curHtml += '<details class="lesson" data-key="' + key + '"' + (si === 0 && li === 0 ? ' open' : '') + '>' +
+        '<summary>' +
+          '<span class="lesson__idx">' + String(si + 1).padStart(2, '0') + '.' + String(li + 1).padStart(2, '0') + '</span>' +
+          '<span class="lesson__title">' + S.esc(ls.title) + '</span>' +
+          '<span class="lesson__meta">' + S.esc(ls.meta || '') + '</span>' +
+          '<span class="lesson__plus" aria-hidden="true"></span>' +
+        '</summary>' +
+        '<div class="lesson__body">' +
+          (ls.intro ? '<p class="lesson__intro">' + S.esc(ls.intro) + '</p>' : '') +
+          '<div class="lesson__cols">' +
+            '<div class="lesson__block"><h5>本节要点</h5><ul class="lesson__points">' +
+              (ls.points || []).map(function (p) { return '<li>' + S.esc(p) + '</li>'; }).join('') +
+            '</ul></div>' +
+            '<div class="lesson__block"><h5>讲师提醒</h5>' +
+              (ls.pitfall ? '<div class="pitfall" style="margin-top:0"><b>常见坑</b>　' + S.esc(ls.pitfall) + '</div>' : '') +
+              (ls.homework ? '<div class="homework"><b>作业</b>' + S.esc(ls.homework) + '</div>' : '') +
+            '</div>' +
+          '</div>' +
+          (ls.code ? '<div class="lesson__code-wrap">' + S.codeBlock(ls.code) + '</div>' : '') +
+          '<div class="lesson__foot">' +
+            (ls.ref ? '<a class="ref-link" href="' + ls.ref.url + '" target="_blank" rel="noopener">官方参考 ↗ ' + S.esc(ls.ref.label) + '</a>' : '') +
+            '<button class="done-btn" type="button" data-done="' + key + '">标记完成</button>' +
+          '</div>' +
+        '</div>' +
+      '</details>';
+    });
+    curHtml += '</div>';
+  });
+  curHtml += '</section>';
+
+  /* ---------- 扩展 ---------- */
+  var extHtml = '';
+  if (lang.extensions && lang.extensions.length) {
+    extHtml = '<section class="detail-sec" id="extensions">' +
+      '<div class="detail-sec__head"><h2>课外扩展</h2><span>BEYOND THE SYNTAX</span></div>' +
+      '<div class="ext-grid">' + lang.extensions.map(function (e) {
+        return '<div class="ext-cell"><span class="ext-cell__tag">' + S.esc(e.tag) + '</span>' +
+          '<h4>' + S.esc(e.title) + '</h4><p>' + S.esc(e.desc) + '</p></div>';
+      }).join('') + '</div></section>';
+  }
+
+  /* ---------- 项目 ---------- */
+  var projHtml = '';
+  if (lang.projects && lang.projects.length) {
+    projHtml = '<section class="detail-sec" id="projects">' +
+      '<div class="detail-sec__head"><h2>项目阶梯</h2><span>SHIP SOMETHING</span></div>' +
+      '<div class="proj-list">' + lang.projects.map(function (p) {
+        return '<div class="proj-row">' +
+          '<span class="proj-row__lvl">' + S.esc(p.level) + '</span>' +
+          '<div><div class="proj-row__title">' + S.esc(p.title) + '</div>' +
+          '<div class="proj-row__desc" style="margin-top:4px">' + S.esc(p.desc) + '</div></div>' +
+          '<span class="proj-row__week">' + S.esc(p.weeks) + '</span>' +
+          '<span class="proj-row__stack">' + S.esc(p.stack) + '</span>' +
+        '</div>';
+      }).join('') + '</div></section>';
+  }
+
+  /* ---------- 资源 ---------- */
+  var resHtml = '<section class="detail-sec" id="resources">' +
+    '<div class="detail-sec__head"><h2>资源与文档</h2><span>PRIMARY SOURCES</span></div>' +
+    '<div class="res-grid">' +
+      '<div class="res-cell"><h4>官方文档</h4>' +
+        lang.official.map(function (r) {
+          return '<a href="' + r.url + '" target="_blank" rel="noopener">' + S.esc(r.label) + '<small>' + S.esc(r.note || '') + '</small></a>';
+        }).join('') + '</div>' +
+      '<div class="res-cell"><h4>视频与课程</h4>' +
+        (lang.video || []).map(function (r) {
+          return '<a href="' + r.url + '" target="_blank" rel="noopener">' + S.esc(r.label) + '<small>' + S.esc(r.note || '') + '</small></a>';
+        }).join('') + '</div>' +
+      '<div class="res-cell"><h4>生态工具</h4>' +
+        (lang.ecosystem || []).map(function (r) {
+          return '<div style="padding:6px 0;border-bottom:1px solid var(--rule)"><div style="font-size:13px">' + S.esc(r.name) + '</div>' +
+            '<div style="font-size:11.5px;color:var(--ink-3);margin-top:2px">' + S.esc(r.desc) + '</div></div>';
+        }).join('') + '</div>' +
+    '</div></section>';
+
+  /* ---------- 上下篇 ---------- */
+  var idx = LANGS.indexOf(lang);
+  var prev = idx > 0 ? LANGS[idx - 1] : null;
+  var next = idx < LANGS.length - 1 ? LANGS[idx + 1] : null;
+  var backLink = '<a href="catalog.html"><span class="pager__label">返回目录</span><span class="pager__name">全部 49 门课程</span></a>';
+  var pager = '<nav class="pager" aria-label="课程导航">' +
+    (prev ? '<a href="language.html?lang=' + prev.id + '"><span class="pager__label">← 上一门</span><span class="pager__name">' + S.esc(prev.name) + '</span></a>' : backLink) +
+    (next ? '<a href="language.html?lang=' + next.id + '"><span class="pager__label">下一门 →</span><span class="pager__name">' + S.esc(next.name) + '</span></a>' : backLink) +
+  '</nav>';
+
+  var related = LANGS.filter(function (l) {
+    return l.id !== lang.id && (l.cats || []).some(function (c) { return (lang.cats || []).indexOf(c) > -1; });
+  }).sort(function (a, b) {
+    function rank(l) {
+      var cats = l.cats || [];
+      var primary = (lang.cats || [])[0];
+      return cats.indexOf(primary) > -1 ? 0 : 1;
+    }
+    return rank(a) - rank(b);
+  }).slice(0, 4);
+  var relHtml = related.length ? '<section class="detail-sec">' +
+    '<div class="detail-sec__head"><h2>同方向课程</h2><span>KEEP GOING</span></div>' +
+    '<div class="rel-grid">' + related.map(function (l) {
+      return '<a class="rel-cell" href="language.html?lang=' + l.id + '">' +
+        '<div><div class="rel-cell__name">' + S.esc(l.name) + '</div>' +
+        '<div class="rel-cell__desc">' + S.esc(l.positioning) + '</div></div>' +
+        '<span class="rel-cell__arw">↗</span></a>';
+    }).join('') + '</div></section>' : '';
+
+  document.getElementById('detail').innerHTML = noteHtml + coreNote + curHtml + extHtml + projHtml + resHtml + relHtml + pager;
+
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-done]');
+    if (!b) return;
+    var key = b.getAttribute('data-done');
+    var nowDone = S.progress.toggle(lang.id, key);
+    updateProgress();
+    S.toast(nowDone ? '已标记完成' : '已取消完成');
+  });
+
+  updateProgress();
+})();

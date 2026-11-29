@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SYNTAX · 编程语言全书 — 49 门语言，按教师的方式讲透</title>
+<meta name="description" content="覆盖 49 门编程语言的系统课程：Python、JavaScript、TypeScript、Rust、Go、C/C++、Java、Kotlin、Swift、SQL 与 AI/Agent 工程。分阶段大纲、可运行代码、真实坑点、课后作业与官方文档索引。">
+<meta property="og:title" content="SYNTAX · 编程语言全书">
+<meta property="og:description" content="把语言讲透，而不是讲完。49 门语言 · 8 条开发方向 · 2026 版课程。">
+<meta property="og:type" content="website">
+<link rel="stylesheet" href="assets/css/main.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2317160f'/%3E%3Ctext x='5' y='23' font-family='monospace' font-size='18' fill='%23f7f4ed'%3E%5B%5D%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap site-head__inner">
+    <a class="brand" href="index.html" aria-label="SYNTAX 首页">
+      <span class="brand__mark">[ ]</span>
+      <span class="brand__name">SYNTAX</span>
+      <span class="brand__cn">编程语言全书</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="catalog.html">课程目录</a>
+      <a href="foundations.html">计算机基础</a>
+      <a href="paths.html">学习路径</a>
+      <a href="ai.html">AI / Agent</a>
+      <a href="method.html">教学法</a>
+    </nav>
+    <div class="head-tools">
+      <button class="kbd-btn" type="button" data-search aria-label="打开搜索">
+        <span class="lbl">搜索</span><kbd>⌘K</kbd>
+      </button>
+      <button class="burger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+  <div class="mnav">
+    <div class="wrap">
+      <a href="catalog.html">课程目录</a>
+      <a href="foundations.html">计算机基础</a>
+      <a href="paths.html">学习路径</a>
+      <a href="ai.html">AI / Agent 工程</a>
+      <a href="method.html">教学法</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero__grid">
+        <div>
+          <div class="eyebrow">49 门语言 · 8 条方向 · 2026 版课程</div>
+          <h1>把语言讲透，<br>而不是<em>讲完</em>。</h1>
+          <p class="hero__lede">
+            从 C 的指针到 Rust 的所有权，从 SQL 的执行计划到 Agent 的工具调用。
+            每门课从官方文档出发，配可运行代码、真实的坑和能交付的项目。
+            按教师的方式讲，<span class="nowrap">不按目录念。</span>
+          </p>
+          <div class="hero__actions">
+            <a class="btn" href="catalog.html">浏览 49 门课程 <span class="arw">→</span></a>
+            <a class="link-arw" href="paths.html">按方向选路线 <span>→</span></a>
+            <a class="link-arw" href="playground.html">打开练习场 <span>→</span></a>
+          </div>
+        </div>
+        <aside class="hero__aside" aria-label="课程索引">
+          <div class="hero__aside-head"><span>课程索引</span><span>INDEX</span></div>
+          <dl style="margin:0">
+            <div class="stat-row"><dt>覆盖语言</dt><dd id="statLangs">49<small>门</small></dd></div>
+            <div class="stat-row"><dt>开发方向</dt><dd>08<small>条</small></dd></div>
+            <div class="stat-row"><dt>课程章节</dt><dd id="statLessons">—<small>节</small></dd></div>
+            <div class="stat-row"><dt>版本基线</dt><dd style="font-size:20px">2026.11</dd></div>
+          </dl>
+          <p class="hero__note">
+            每门课包含：分阶段大纲、可运行代码、常见错误、课后作业、官方文档与视频索引。
+            <b>不追求「全部学完」，只保证每一节都值得学。</b>
+          </p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker__track">
+      <div class="ticker__group">
+        <span>Python</span><span>JavaScript</span><span>TypeScript</span><span>Rust</span><span>Go</span><span>C</span><span>C++</span><span>Java</span><span>Kotlin</span><span>Swift</span><span>Dart</span><span>C#</span><span>SQL</span><span>Haskell</span><span>Elixir</span><span>Zig</span><span>Lua</span><span>Julia</span><span>Scala</span><span>Solidity</span><span>Bash</span><span>Verilog</span><span>Assembly</span><span>Mojo</span>
+      </div>
+      <div class="ticker__group">
+        <span>Python</span><span>JavaScript</span><span>TypeScript</span><span>Rust</span><span>Go</span><span>C</span><span>C++</span><span>Java</span><span>Kotlin</span><span>Swift</span><span>Dart</span><span>C#</span><span>SQL</span><span>Haskell</span><span>Elixir</span><span>Zig</span><span>Lua</span><span>Julia</span><span>Scala</span><span>Solidity</span><span>Bash</span><span>Verilog</span><span>Assembly</span><span>Mojo</span>
+      </div>
+    </div>
+  </div>
+
+  <section class="sec">
+    <div class="wrap">
+      <div class="sec__head">
+        <span class="sec__num">01</span>
+        <h2 class="sec__title">八条方向，先选战场<small>每条路线给出阶段目标、语言组合与交付物，不按「热门排行榜」排。</small></h2>
+        <p class="sec__note">方向之间可以交叉，但主语言不要同时学两门。</p>
+      </div>
+      <div class="tracks" id="trackList" style="padding-top:8px"></div>
+    </div>
+  </section>
+
+  <section class="sec" id="foundations">
+    <div class="wrap">
+      <div class="sec__head">
+        <span class="sec__num">02</span>
+        <h2 class="sec__title">计算机基础<small>语言是表达方式，机制在下面一层。38 节通识课，从晶体管讲到 TLS。</small></h2>
+        <a class="link-arw" href="foundations.html">进入基础课 <span>→</span></a>
+      </div>
+      <a class="fd-strip" href="foundations.html">
+        <span><b>01</b>计算机如何运行</span>
+        <span><b>02</b>操作系统</span>
+        <span><b>03</b>数据结构</span>
+        <span><b>04</b>网络</span>
+        <span><b>05</b>数据与数据库</span>
+        <span><b>06</b>工程能力</span>
+        <span><b>07</b>安全与职业</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap">
+      <div class="sec__head">
+        <span class="sec__num">03</span>
+        <h2 class="sec__title">精选课程<small>按「入门收益」与「长期价值」挑的六门，不是全部。</small></h2>
+        <a class="link-arw" href="catalog.html">全部 49 门 <span>→</span></a>
+      </div>
+      <div class="lang-grid" id="featuredList" style="margin-top:28px"></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap">
+      <div class="sec__head">
+        <span class="sec__num">04</span>
+        <h2 class="sec__title">教学法<small>课程的结构不是章节堆叠，而是一个可执行的训练循环。</small></h2>
+        <a class="link-arw" href="method.html">完整说明 <span>→</span></a>
+      </div>
+      <div class="method-grid" style="margin-top:28px">
+        <div class="method-cell">
+          <span class="method-cell__num">01</span>
+          <h3>先模型，后语法</h3>
+          <p>先讲清这门语言如何管理内存、如何组织并发、如何表达错误，再落到关键字。模型对了，语法只是查文档的事。</p>
+          <span class="method-cell__tail">MENTAL MODEL FIRST</span>
+        </div>
+        <div class="method-cell">
+          <span class="method-cell__num">02</span>
+          <h3>官方文档优先</h3>
+          <p>每节课都附官方文档对应章节。二手教程会过期，规范和 API 文档不会。训练你直接读一手资料的能力。</p>
+          <span class="method-cell__tail">PRIMARY SOURCES</span>
+        </div>
+        <div class="method-cell">
+          <span class="method-cell__num">03</span>
+          <h3>项目倒逼输入</h3>
+          <p>每一阶段都有一个必须交付的东西：能跑、能演示、能被别人用。没有交付物的学习不算完成。</p>
+          <span class="method-cell__tail">PROJECT-DRIVEN</span>
+        </div>
+        <div class="method-cell">
+          <span class="method-cell__num">04</span>
+          <h3>间隔复习与复盘</h3>
+          <p>每节课标注核心概念与典型错误，按 1 天 / 7 天 / 30 天回看。错误清单比笔记更值得反复读。</p>
+          <span class="method-cell__tail">SPACED REVIEW</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="dark-block">
+    <div class="wrap">
+      <div class="sec__head">
+        <span class="sec__num">05</span>
+        <h2 class="sec__title">AI / Agent 工程<small>不训练模型，也能做出可靠的 AI 产品。</small></h2>
+        <span class="sec__note">4 个模块 · 18 节 · 含完整评测方法</span>
+      </div>
+      <div class="dark-grid">
+        <div>
+          <p class="dark-lede">
+            模型会换代，<em>工程方法不会</em>。上下文怎么组织、检索怎么评、工具怎么设计、失败怎么兜底——
+            这些是 AI 应用真正的护城河。
+          </p>
+          <div class="dark-actions">
+            <a class="btn btn--light" href="ai.html">进入专项 <span class="arw">→</span></a>
+            <a class="btn btn--outline-light" href="paths.html#ai">看学习路线</a>
+          </div>
+        </div>
+        <div class="dark-list" id="aiModuleList"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap">
+      <div class="instructor">
+        <div class="instructor__card">
+          <div class="instructor__mono">S/</div>
+          <div class="instructor__name">SYNTAX 教研组</div>
+          <div class="instructor__role">课程设计 · 版本校对 · 代码审阅</div>
+          <ul class="instructor__facts">
+            <li><span>01</span> 12 年工程与教学经验</li>
+            <li><span>02</span> 课程按官方版本季度校对</li>
+            <li><span>03</span> 所有示例代码可运行</li>
+            <li><span>04</span> 错误清单来自真实项目</li>
+          </ul>
+        </div>
+        <div>
+          <p class="instructor__quote">我不教你背 API。我教你判断：这段代码在什么条件下会错，以及错了之后怎么查。</p>
+          <div class="instructor__body">
+            <p>市面上的教程大多在「展示正确代码」。但真实开发里，你 80% 的时间在排查：为什么这里的内存没释放、为什么这个索引没走、为什么并发下数据对不上。</p>
+            <p>所以每节课都有一块「常见坑」，来自代码评审与线上事故，而不是凭空想象。每门课的末尾都有项目阶梯，逼你把知识变成能交付的东西。</p>
+            <p>课程内容参考各语言官方文档、语言规范与官方视频，结合工程实践重新组织。我们不承诺「30 天精通」，只承诺每一节都对得起你的时间。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <div class="foot-brand__name">SYNTAX</div>
+        <p>一个不追热点的编程语言课程站。覆盖 49 门语言、8 条开发方向，内容按官方文档持续校对。</p>
+      </div>
+      <div class="foot-col">
+        <h4>课程</h4>
+        <a href="catalog.html">全部语言</a>
+        <a href="syllabus.html">课程总览</a>
+        <a href="paths.html">学习路径</a>
+        <a href="ai.html">AI / Agent 工程</a>
+        <a href="method.html">教学法</a>
+      </div>
+      <div class="foot-col">
+        <h4>方向</h4>
+        <a href="paths.html#frontend">Web 前端</a>
+        <a href="paths.html#backend">后端 / 云原生</a>
+        <a href="paths.html#mobile">移动端</a>
+        <a href="paths.html#systems">系统 / 嵌入式</a>
+      </div>
+      <div class="foot-col">
+        <h4>一手资料</h4>
+        <a href="https://developer.mozilla.org/zh-CN/" target="_blank" rel="noopener">MDN Web Docs</a>
+        <a href="https://doc.rust-lang.org/book/" target="_blank" rel="noopener">The Rust Book</a>
+        <a href="https://go.dev/tour/" target="_blank" rel="noopener">A Tour of Go</a>
+        <a href="https://docs.python.org/3/tutorial/" target="_blank" rel="noopener">Python Tutorial</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 SYNTAX · 编程语言全书</span>
+      <span>内容以官方最新稳定版为准 · 按季度校对</span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/js/data/langs-web.js"></script>
+<script src="assets/js/data/langs-mobile.js"></script>
+<script src="assets/js/data/langs-systems.js"></script>
+<script src="assets/js/data/langs-backend.js"></script>
+<script src="assets/js/data/langs-data.js"></script>
+<script src="assets/js/data/langs-script.js"></script>
+<script src="assets/js/data/langs-extra.js"></script>
+<script src="assets/js/data/langs-extra2.js"></script>
+<script src="assets/js/data/specs-core.js"></script>
+<script src="assets/js/data/specs-g1.js"></script>
+<script src="assets/js/data/specs-a1.js"></script>
+<script src="assets/js/data/specs-a2.js"></script>
+<script src="assets/js/data/specs-b1.js"></script>
+<script src="assets/js/data/specs-b2.js"></script>
+<script src="assets/js/data/specs-c1.js"></script>
+<script src="assets/js/data/specs-c2.js"></script>
+<script src="assets/js/data/specs-d1.js"></script>
+<script src="assets/js/data/specs-d2.js"></script>
+<script src="assets/js/data/specs-e1.js"></script>
+<script src="assets/js/data/specs-e2.js"></script>
+<script src="assets/js/data/specs-f1.js"></script>
+<script src="assets/js/data/specs-f2.js"></script>
+<script src="assets/js/data/curriculum.js"></script>
+<script src="assets/js/data/meta.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/page-home.js"></script>
+<script src="assets/js/compiler.js"></script>
+<script src="assets/js/runner.js"></script>
+<script src="assets/js/ai-tutor.js"></script>
+</body>
+</html>

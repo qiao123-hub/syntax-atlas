@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>课程目录 · SYNTAX 编程语言全书</title>
+<meta name="description" content="49 门编程语言课程目录，可按开发方向、难度筛选。包含语言定位、版本基线、课程阶段与课时。">
+<link rel="stylesheet" href="assets/css/main.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2317160f'/%3E%3Ctext x='5' y='23' font-family='monospace' font-size='18' fill='%23f7f4ed'%3E%5B%5D%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap site-head__inner">
+    <a class="brand" href="index.html" aria-label="SYNTAX 首页">
+      <span class="brand__mark">[ ]</span>
+      <span class="brand__name">SYNTAX</span>
+      <span class="brand__cn">编程语言全书</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="catalog.html" aria-current="page">课程目录</a>
+      <a href="paths.html">学习路径</a>
+      <a href="ai.html">AI / Agent</a>
+      <a href="method.html">教学法</a>
+    </nav>
+    <div class="head-tools">
+      <button class="kbd-btn" type="button" data-search aria-label="打开搜索">
+        <span class="lbl">搜索</span><kbd>⌘K</kbd>
+      </button>
+      <button class="burger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+  <div class="mnav">
+    <div class="wrap">
+      <a href="catalog.html">课程目录</a>
+      <a href="foundations.html">计算机基础</a>
+      <a href="paths.html">学习路径</a>
+      <a href="ai.html">AI / Agent 工程</a>
+      <a href="method.html">教学法</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="page-head">
+    <div class="wrap">
+      <div class="eyebrow">目录 / CATALOG</div>
+      <h1>49 门语言，<br>一张可筛选的地图。</h1>
+      <p>不按「排行榜」排序，按语言在真实工程里的位置排序。每门语言 50 节以上，按「机制 → 边界 → 工程 → 性能」四层展开；全部含可运行代码、常见坑、作业与项目阶梯，版本基线逐门标注。</p>
+      <p style="margin-top:16px"><a class="link-arw" href="syllabus.html">查看完整课程表 <span>→</span></a></p>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <div class="toolbar">
+      <label class="search-field">
+        <span class="mono">/</span>
+        <input id="q" type="search" placeholder="搜索语言、用途或标签，如「并发」「嵌入式」" autocomplete="off">
+      </label>
+      <div class="filter-group" id="catFilters">
+        <span class="filter-label">方向</span>
+      </div>
+      <div class="filter-group" id="diffFilters">
+        <span class="filter-label">难度</span>
+        <button class="fbtn on" data-diff="0" type="button">全部</button>
+        <button class="fbtn" data-diff="1" type="button">入门</button>
+        <button class="fbtn" data-diff="2" type="button">进阶</button>
+        <button class="fbtn" data-diff="3" type="button">困难</button>
+        <button class="fbtn" data-diff="4" type="button">硬核</button>
+      </div>
+    </div>
+
+    <div class="result-bar">
+      <span id="resultCount">49 门语言</span>
+      <div style="display:flex;align-items:center;gap:18px">
+        <span class="view-toggle">
+          <button type="button" data-view="grid" class="on">网格</button>
+          <button type="button" data-view="list">列表</button>
+        </span>
+      </div>
+    </div>
+
+    <div id="catalogBody" style="padding-bottom:10px"></div>
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <div class="foot-brand__name">SYNTAX</div>
+        <p>一个不追热点的编程语言课程站。覆盖 49 门语言、8 条开发方向，内容按官方文档持续校对。</p>
+      </div>
+      <div class="foot-col">
+        <h4>课程</h4>
+        <a href="catalog.html">全部语言</a>
+        <a href="syllabus.html">课程总览</a>
+        <a href="paths.html">学习路径</a>
+        <a href="ai.html">AI / Agent 工程</a>
+        <a href="method.html">教学法</a>
+      </div>
+      <div class="foot-col">
+        <h4>方向</h4>
+        <a href="paths.html#frontend">Web 前端</a>
+        <a href="paths.html#backend">后端 / 云原生</a>
+        <a href="paths.html#mobile">移动端</a>
+        <a href="paths.html#systems">系统 / 嵌入式</a>
+      </div>
+      <div class="foot-col">
+        <h4>一手资料</h4>
+        <a href="https://developer.mozilla.org/zh-CN/" target="_blank" rel="noopener">MDN Web Docs</a>
+        <a href="https://doc.rust-lang.org/book/" target="_blank" rel="noopener">The Rust Book</a>
+        <a href="https://go.dev/tour/" target="_blank" rel="noopener">A Tour of Go</a>
+        <a href="https://docs.python.org/3/tutorial/" target="_blank" rel="noopener">Python Tutorial</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 SYNTAX · 编程语言全书</span>
+      <span>内容以官方最新稳定版为准 · 按季度校对</span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/js/data/langs-web.js"></script>
+<script src="assets/js/data/langs-mobile.js"></script>
+<script src="assets/js/data/langs-systems.js"></script>
+<script src="assets/js/data/langs-backend.js"></script>
+<script src="assets/js/data/langs-data.js"></script>
+<script src="assets/js/data/langs-script.js"></script>
+<script src="assets/js/data/langs-extra.js"></script>
+<script src="assets/js/data/langs-extra2.js"></script>
+<script src="assets/js/data/specs-core.js"></script>
+<script src="assets/js/data/specs-g1.js"></script>
+<script src="assets/js/data/specs-a1.js"></script>
+<script src="assets/js/data/specs-a2.js"></script>
+<script src="assets/js/data/specs-b1.js"></script>
+<script src="assets/js/data/specs-b2.js"></script>
+<script src="assets/js/data/specs-c1.js"></script>
+<script src="assets/js/data/specs-c2.js"></script>
+<script src="assets/js/data/specs-d1.js"></script>
+<script src="assets/js/data/specs-d2.js"></script>
+<script src="assets/js/data/specs-e1.js"></script>
+<script src="assets/js/data/specs-e2.js"></script>
+<script src="assets/js/data/specs-f1.js"></script>
+<script src="assets/js/data/specs-f2.js"></script>
+<script src="assets/js/data/curriculum.js"></script>
+<script src="assets/js/data/meta.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/page-catalog.js"></script>
+<script src="assets/js/compiler.js"></script>
+<script src="assets/js/runner.js"></script>
+<script src="assets/js/ai-tutor.js"></script>
+</body>
+</html>

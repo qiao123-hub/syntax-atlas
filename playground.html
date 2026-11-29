@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>练习场 · SYNTAX</title>
+<meta name="description" content="在线编码练习场：支持站内 50 门语言的编译运行，JavaScript、Python、C、Rust、Go、Java、Kotlin、Swift 等直接运行，边学边练。">
+<link rel="stylesheet" href="assets/css/main.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2317160f'/%3E%3Ctext x='5' y='23' font-family='monospace' font-size='18' fill='%23f7f4ed'%3E%5B%5D%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap site-head__inner">
+    <a class="brand" href="index.html" aria-label="SYNTAX 首页">
+      <span class="brand__mark">[ ]</span>
+      <span class="brand__name">SYNTAX</span>
+      <span class="brand__cn">编程语言全书</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="catalog.html">课程目录</a>
+      <a href="foundations.html">计算机基础</a>
+      <a href="paths.html">学习路径</a>
+      <a href="ai.html">AI / Agent</a>
+      <a href="method.html">教学法</a>
+    </nav>
+    <div class="head-tools">
+      <button class="kbd-btn" type="button" data-search aria-label="打开搜索">
+        <span class="lbl">搜索</span><kbd>⌘K</kbd>
+      </button>
+      <button class="burger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+  <div class="mnav">
+    <div class="wrap">
+      <a href="catalog.html">课程目录</a>
+      <a href="foundations.html">计算机基础</a>
+      <a href="paths.html">学习路径</a>
+      <a href="ai.html">AI / Agent 工程</a>
+      <a href="method.html">教学法</a>
+      <a href="playground.html">练习场</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="page-head" style="padding-bottom:34px">
+    <div class="page-head__label">PLAYGROUND <span>/ 在线编码</span></div>
+    <h1>边学边练，<br>不用配<span class="nowrap">环境。</span></h1>
+    <p class="page-head__lede">选一门语言，写完直接运行。后端接了公共编译服务，站内绝大多数语言都能真编译、真执行；少数依赖商业运行时的语言会给你官方环境入口。</p>
+  </section>
+
+  <section>
+    <div class="pg-wrap" id="pg">
+      <div class="pg-pane">
+        <div class="pg-bar">
+          <span>代码</span>
+          <div style="display:flex;align-items:center;gap:8px">
+            <select id="pgLang" aria-label="选择语言"></select>
+            <button type="button" id="pgRun">运行 ⌘↵</button>
+          </div>
+        </div>
+        <div class="pg-edit">
+          <div class="pg-gutter" id="pgGutter">1</div>
+          <textarea class="pg-code" id="pgCode" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+        </div>
+        <div class="pg-status" id="pgStatus">草稿自动保存在本机</div>
+      </div>
+      <div class="pg-pane">
+        <div class="pg-bar"><span>输出</span><span id="pgHint"></span></div>
+        <div class="pg-out" id="pgOut"><span class="pg-out__hint">Ctrl / ⌘ + Enter 运行</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section style="margin-top:52px">
+    <div class="detail-sec__head"><h2>说明</h2><span>NOTES</span></div>
+    <div class="rel-grid">
+      <div class="rel-cell" style="cursor:default">
+        <div>
+          <div class="rel-cell__name">能跑哪些语言</div>
+          <div class="rel-cell__desc">C / C++ / Rust / Go / Java / Python / TypeScript / Kotlin / Swift / C# / Ruby / PHP / Scala / Haskell / Clojure / OCaml / Elixir / Erlang / Lua / Perl / Pascal / Crystal / Nim / Zig / Fortran / Assembly / SQL / R / Julia / Prolog / Groovy / COBOL / VB.NET / Objective-C / Dart / MATLAB（Octave 兼容），共 40 门。</div>
+        </div>
+      </div>
+      <div class="rel-cell" style="cursor:default">
+        <div>
+          <div class="rel-cell__name">哪些跑不了</div>
+          <div class="rel-cell__desc">Verilog 需要仿真器、VBA 依附 Office、GDScript 依赖 Godot、PowerShell 与 Scheme 无公开编译 API、Mojo / Ada / Tcl / SAS 同样无服务。这 9 门点击运行会给出官方环境入口，不假装成功。</div>
+        </div>
+      </div>
+      <div class="rel-cell" style="cursor:default">
+        <div>
+          <div class="rel-cell__name">安全与隐私</div>
+          <div class="rel-cell__desc">代码会发送到公共编译服务执行，请勿粘贴密钥、令牌或公司内部代码。执行有超时限制，死循环会被强制中断。</div>
+        </div>
+      </div>
+      <div class="rel-cell" style="cursor:default">
+        <div>
+          <div class="rel-cell__name">草稿</div>
+          <div class="rel-cell__desc">按语言分别存在浏览器 localStorage，关掉页面再回来还在。换设备不会同步。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <div class="foot-brand__name">SYNTAX</div>
+        <p>读完就写，写完就跑。课程与练习场用同一套语言目录。</p>
+      </div>
+      <div class="foot-col">
+        <h4>课程</h4>
+        <a href="catalog.html">全部语言</a>
+        <a href="foundations.html">计算机基础</a>
+        <a href="playground.html">练习场</a>
+        <a href="syllabus.html">课程总览</a>
+      </div>
+      <div class="foot-col">
+        <h4>方向</h4>
+        <a href="paths.html#frontend">Web 前端</a>
+        <a href="paths.html#backend">后端 / 云原生</a>
+        <a href="paths.html#mobile">移动端</a>
+        <a href="paths.html#systems">系统 / 嵌入式</a>
+      </div>
+      <div class="foot-col">
+        <h4>一手资料</h4>
+        <a href="https://developer.mozilla.org/zh-CN/" target="_blank" rel="noopener">MDN Web Docs</a>
+        <a href="https://doc.rust-lang.org/book/" target="_blank" rel="noopener">The Rust Book</a>
+        <a href="https://go.dev/tour/" target="_blank" rel="noopener">A Tour of Go</a>
+        <a href="https://docs.python.org/3/tutorial/" target="_blank" rel="noopener">Python Tutorial</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 SYNTAX · 编程语言全书</span>
+      <span>编译由公共 Wandbox / Judge0 服务提供</span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/js/data/langs-web.js"></script>
+<script src="assets/js/data/langs-mobile.js"></script>
+<script src="assets/js/data/langs-systems.js"></script>
+<script src="assets/js/data/langs-backend.js"></script>
+<script src="assets/js/data/langs-data.js"></script>
+<script src="assets/js/data/langs-script.js"></script>
+<script src="assets/js/data/langs-extra.js"></script>
+<script src="assets/js/data/langs-extra2.js"></script>
+<script src="assets/js/data/meta.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/page-playground.js"></script>
+<script src="assets/js/compiler.js"></script>
+<script src="assets/js/runner.js"></script>
+<script src="assets/js/ai-tutor.js"></script>
+</body>
+</html>

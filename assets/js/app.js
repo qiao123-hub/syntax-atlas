@@ -1,0 +1,446 @@
+/* SYNTAX · 公共脚本：高亮、搜索面板、进度、动效 */
+(function () {
+  'use strict';
+
+  var LANGS = window.LANGS || [];
+  var TRACKS = window.TRACKS || [];
+
+  /* ---------------- 基础工具 ---------------- */
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function pad(n) { return n < 10 ? '0' + n : String(n); }
+
+  function langById(id) {
+    for (var i = 0; i < LANGS.length; i++) if (LANGS[i].id === id) return LANGS[i];
+    return null;
+  }
+
+  function catLabel(id) {
+    var cats = window.CATEGORIES || [];
+    for (var i = 0; i < cats.length; i++) if (cats[i].id === id) return cats[i].label;
+    return id;
+  }
+
+  function difficultyLabel(n) {
+    return ['', '入门', '进阶', '困难', '硬核'][n] || '进阶';
+  }
+
+  function totalLessons(lang) {
+    var n = 0;
+    (lang.curriculum || []).forEach(function (s) { n += (s.lessons || []).length; });
+    return n;
+  }
+
+  /* ---------------- 语法高亮 ---------------- */
+  var KEYWORDS = {
+    py: 'def class return if elif else for while in not and or import from as with try except finally raise lambda yield async await pass break continue global nonlocal assert del None True False self match case',
+    js: 'function return if else for while do switch case break continue const let var new class extends super this import export from default async await try catch finally throw typeof instanceof of in delete void yield static get set null undefined true false',
+    ts: 'function return if else for while do switch case break continue const let var new class extends implements super this import export from default async await try catch finally throw typeof instanceof of in keyof readonly interface type enum namespace declare abstract public private protected static get set null undefined true false satisfies as',
+    java: 'public private protected class interface extends implements static final void int long double boolean char String new return if else for while switch case break continue try catch finally throw throws import package this super null true false record var sealed permits',
+    c: 'int long short char float double void struct union enum typedef static const unsigned signed return if else for while do switch case break continue sizeof goto extern volatile register inline NULL',
+    cpp: 'int long short char float double void struct class union enum typedef static const constexpr unsigned signed return if else for while do switch case break continue sizeof goto extern volatile register inline template typename namespace using public private protected virtual override final new delete nullptr this auto true false concept requires consteval noexcept',
+    rust: 'fn let mut pub struct enum impl trait for while loop if else match return use mod crate self Self super as where dyn ref move async await unsafe const static type impl Some None Ok Err true false',
+    go: 'package import func var const type struct interface map chan go defer select case switch for range if else return break continue nil true false iota string int int64 float64 bool error byte rune any',
+    sql: 'select from where group by having order limit offset join left right inner outer full on as insert into values update set delete create table index view with recursive case when then else end and or not null is in exists between like distinct union all sum count avg min max over partition rows range filter returning primary key foreign references check default',
+    sh: 'if then else elif fi for while do done case esac function return local export readonly set unset echo printf cd pwd read exit trap source',
+    rb: 'def end if elsif else unless while until for in do return yield class module include extend prepend attr_reader attr_accessor self nil true false raise rescue ensure begin lambda proc',
+    php: 'function class interface trait extends implements public private protected static final abstract return if else elseif foreach for while do switch case break continue new echo print require include namespace use try catch finally throw null true false array',
+    kt: 'fun val var class object interface data sealed enum when if else for while do return try catch finally throw import package private public internal protected override open abstract companion init by lazy suspend',
+    swift: 'func let var class struct enum protocol extension if else guard for while repeat switch case break continue return throw throws do catch try import public private internal fileprivate open static final init deinit self Self nil true false some any where async await actor',
+    cs: 'using namespace class struct interface public private protected internal static readonly const void int long double decimal bool string var new return if else for foreach while switch case break continue try catch finally throw async await record sealed override virtual abstract get set null true false',
+    dart: 'class extends implements mixin abstract final const var void int double bool String return if else for while do switch case break continue try catch finally throw import export library part async await yield required late static get set new null true false',
+    scala: 'def val var class object trait case match if else for while do return import package extends with new this super sealed given using enum then yield true false null',
+    hs: 'module where import data type class instance deriving let in case of if then else do return fmap pure main',
+    lua: 'local function end if then else elseif for while do repeat until return nil true false and or not in break',
+    ex: 'defmodule defp def do end if else case cond for with when fn import alias use require receive send spawn true false nil',
+    clj: 'def defn let fn if do when cond case loop recur ns require import true false nil',
+    ml: 'let rec in match with type module struct sig fun function if then else begin end val open and',
+    gd: 'extends func var const signal if elif else for while match return class_name @export @onready @tool await pass break continue true false null self',
+    ps: 'function param if else elseif foreach for while switch return try catch finally throw begin process end filter',
+    nim: 'proc func let var const type if elif else for while case of return import from type object enum distinct template macro static echo true false nil',
+    sol: 'pragma contract function modifier event constructor returns public private internal external pure view payable memory storage calldata if else for while require revert emit mapping struct enum',
+    v: 'module input output logic wire reg always assign begin end if else case endcase posedge negedge parameter localparam',
+    asm: 'mov lea add sub imul idiv cmp je jne jmp call ret push pop xor test inc dec syscall section global',
+    jl: 'function end if else elseif for while begin let struct mutable abstract type return using import module true false nothing'
+  };
+
+  var LANG_GROUP = {
+    python: 'py', javascript: 'js', typescript: 'ts', htmlcss: 'js', java: 'java',
+    c: 'c', cpp: 'cpp', rust: 'rust', go: 'go', zig: 'rust', nim: 'nim',
+    sql: 'sql', bash: 'sh', powershell: 'ps', ruby: 'rb', php: 'php',
+    kotlin: 'kt', swift: 'swift', dart: 'dart', csharp: 'cs', scala: 'scala',
+    haskell: 'hs', lua: 'lua', elixir: 'ex', clojure: 'clj', ocaml: 'ml',
+    solidity: 'sol', verilog: 'v', assembly: 'asm', gdscript: 'gd', julia: 'jl',
+    fortran: 'py', matlab: 'py', r: 'py', mojo: 'py', objectivec: 'c'
+  };
+
+  var COMMENT_STYLE = {
+    py: '#', js: '//', ts: '//', java: '//', c: '//', cpp: '//', rust: '//',
+    go: '//', sql: '--', sh: '#', rb: '#', php: '//', kt: '//', swift: '//',
+    cs: '//', dart: '//', scala: '//', hs: '--', lua: '--', ex: '#', clj: ';',
+    ml: '(*', gd: '#', ps: '#', nim: '#', sol: '//', v: '//', asm: ';',
+    jl: '#'
+  };
+
+  function highlight(src, lang) {
+    var group = LANG_GROUP[lang] || 'js';
+    var kws = KEYWORDS[group] || KEYWORDS.js;
+    var cs = COMMENT_STYLE[group] || '//';
+    kws = kws.split(' ').filter(Boolean).join('|');
+
+    var commentPart;
+    if (cs === '(*') commentPart = '\\(\\*[\\s\\S]*?\\*\\)';
+    else if (cs === '#') commentPart = '#[^\\n]*';
+    else if (cs === '--') commentPart = '--[^\\n]*';
+    else if (cs === ';') commentPart = ';[^\\n]*';
+    else commentPart = '\\/\\/[^\\n]*';
+
+    var block = '\\/\\*[\\s\\S]*?\\*\\/';
+    var re = new RegExp(
+      '(' + block + '|' + commentPart + ')' +
+      '|("(?:[^"\\\\]|\\\\.)*"|\'(?:[^\'\\\\]|\\\\.)*\')' +
+      '|(\\b\\d+(?:\\.\\d+)?\\b)' +
+      '|\\b(' + kws + ')\\b',
+      'g'
+    );
+
+    var out = '', last = 0, m;
+    while ((m = re.exec(src)) !== null) {
+      out += esc(src.slice(last, m.index));
+      var cls = m[1] ? 'com' : m[2] ? 'str' : m[3] ? 'num' : 'key';
+      out += '<span class="tk-' + cls + '">' + esc(m[0]) + '</span>';
+      last = m.index + m[0].length;
+    }
+    out += esc(src.slice(last));
+    return out;
+  }
+
+  var LANG_LABEL = {
+    python: 'python', javascript: 'javascript', typescript: 'typescript',
+    htmlcss: 'html', java: 'java', c: 'c', cpp: 'cpp', rust: 'rust', go: 'go',
+    zig: 'zig', nim: 'nim', sql: 'sql', bash: 'bash', powershell: 'powershell',
+    ruby: 'ruby', php: 'php', kotlin: 'kotlin', swift: 'swift', dart: 'dart',
+    csharp: 'csharp', scala: 'scala', haskell: 'haskell', lua: 'lua',
+    elixir: 'elixir', clojure: 'clojure', ocaml: 'ocaml', solidity: 'solidity',
+    verilog: 'verilog', assembly: 'asm', gdscript: 'gdscript', julia: 'julia',
+    fortran: 'fortran', matlab: 'matlab', r: 'r', mojo: 'mojo',
+    objectivec: 'objective-c', cmake: 'cmake', dockerfile: 'dockerfile',
+    css: 'css', html: 'html'
+  };
+
+  function codeBlock(code) {
+    if (!code) return '';
+    var lang = code.lang || 'js';
+    var label = String(lang).toUpperCase();
+    var runnable = true;
+    return '<div class="code" data-lang="' + esc(lang) + '">' +
+      '<div class="code__bar"><span>' + esc(label) + '</span>' +
+      '<span class="code__acts">' +
+        (runnable ? '<button class="code__run" type="button" data-run>▶ 运行</button>' : '') +
+        '<button class="code__copy" type="button" data-copy>复制</button>' +
+      '</span></div>' +
+      '<pre><code>' + highlight(code.src || '', lang) + '</code></pre>' +
+      (runnable ? '<div class="code__out" hidden></div>' : '') +
+      '</div>';
+  }
+
+  /* ---------------- 进度 ---------------- */
+  var STORE_KEY = 'syntax.progress.v1';
+
+  function readProgress() {
+    try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; }
+    catch (e) { return {}; }
+  }
+  function writeProgress(p) {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(p)); } catch (e) {}
+  }
+  function isDone(langId, key) {
+    var p = readProgress();
+    return !!(p[langId] && p[langId].indexOf(key) > -1);
+  }
+  function toggleDone(langId, key) {
+    var p = readProgress();
+    p[langId] = p[langId] || [];
+    var i = p[langId].indexOf(key);
+    if (i > -1) p[langId].splice(i, 1);
+    else p[langId].push(key);
+    writeProgress(p);
+    return i === -1;
+  }
+  function doneCount(langId) {
+    var p = readProgress();
+    return (p[langId] || []).length;
+  }
+
+  /* ---------------- 提示 ---------------- */
+  var toastTimer;
+  function toast(msg) {
+    var el = document.getElementById('toast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'toast';
+      el.style.cssText = 'position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(10px);' +
+        'background:#17160f;color:#f7f4ed;padding:9px 16px;border-radius:3px;font-size:12px;' +
+        'letter-spacing:.04em;z-index:300;opacity:0;transition:all .25s ease;pointer-events:none;' +
+        'font-family:var(--mono);box-shadow:0 8px 24px rgba(23,22,15,.2)';
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    requestAnimationFrame(function () {
+      el.style.opacity = '1';
+      el.style.transform = 'translateX(-50%) translateY(0)';
+    });
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      el.style.opacity = '0';
+      el.style.transform = 'translateX(-50%) translateY(10px)';
+    }, 1800);
+  }
+
+  /* ---------------- 搜索面板 ---------------- */
+  var paletteState = { items: [], filtered: [], index: 0, open: false };
+
+  function buildPaletteItems() {
+    var items = [];
+    var pages = [
+      { name: '课程目录', sub: '全部语言', url: 'catalog.html', kind: '页面' },
+      { name: '学习路径', sub: '8 个开发方向', url: 'paths.html', kind: '页面' },
+      { name: 'AI / Agent 工程', sub: '专项课程', url: 'ai.html', kind: '页面' },
+      { name: '教学法', sub: '怎么学', url: 'method.html', kind: '页面' },
+      { name: '首页', sub: 'SYNTAX', url: 'index.html', kind: '页面' }
+    ];
+    pages.forEach(function (p) {
+      items.push({ label: p.name, sub: p.kind, meta: p.sub, url: p.url });
+    });
+    TRACKS.forEach(function (t) {
+      items.push({
+        label: t.name, sub: '方向 ' + t.no,
+        meta: (t.langs || []).map(function (id) { var l = langById(id); return l ? l.name : id; }).join(' · '),
+        url: 'paths.html#' + t.id
+      });
+    });
+    LANGS.forEach(function (l, i) {
+      items.push({
+        label: l.name, sub: pad(i + 1),
+        meta: l.positioning,
+        url: 'language.html?lang=' + l.id,
+        search: (l.name + ' ' + (l.cn || '') + ' ' + l.positioning + ' ' + (l.tags || []).join(' ')).toLowerCase()
+      });
+    });
+    return items;
+  }
+
+  function ensurePalette() {
+    if (document.getElementById('palette')) return;
+    var wrap = document.createElement('div');
+    wrap.className = 'palette';
+    wrap.id = 'palette';
+    wrap.innerHTML =
+      '<div class="palette__scrim" data-close></div>' +
+      '<div class="palette__panel" role="dialog" aria-modal="true" aria-label="搜索">' +
+        '<div class="palette__top">' +
+          '<span class="mono">检索</span>' +
+          '<input id="paletteInput" type="text" placeholder="语言、方向或页面…" autocomplete="off" spellcheck="false">' +
+          '<span class="mono">ESC</span>' +
+        '</div>' +
+        '<div class="palette__list" id="paletteList"></div>' +
+        '<div class="palette__foot"><span>↑↓ 选择</span><span>↵ 打开</span><span>ESC 关闭</span></div>' +
+      '</div>';
+    document.body.appendChild(wrap);
+
+    wrap.addEventListener('click', function (e) {
+      if (e.target.hasAttribute('data-close')) closePalette();
+    });
+    var input = document.getElementById('paletteInput');
+    input.addEventListener('input', function () { renderPalette(input.value); });
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowDown') { e.preventDefault(); movePalette(1); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); movePalette(-1); }
+      else if (e.key === 'Enter') { e.preventDefault(); openPaletteItem(); }
+    });
+  }
+
+  function openPalette() {
+    ensurePalette();
+    paletteState.open = true;
+    document.getElementById('palette').classList.add('open');
+    var input = document.getElementById('paletteInput');
+    input.value = '';
+    renderPalette('');
+    setTimeout(function () { input.focus(); }, 20);
+    document.body.style.overflow = 'hidden';
+  }
+  function closePalette() {
+    paletteState.open = false;
+    var p = document.getElementById('palette');
+    if (p) p.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  function renderPalette(q) {
+    var all = paletteState.items.length ? paletteState.items : buildPaletteItems();
+    paletteState.items = all;
+    var query = (q || '').trim().toLowerCase();
+    function score(it) {
+      var label = it.label.toLowerCase();
+      if (label === query) return 100;
+      if (label.indexOf(query) === 0) return 80;
+      if (label.indexOf(query) > -1) return 60;
+      var hay = (it.meta || '') + ' ' + (it.search || '');
+      return hay.toLowerCase().indexOf(query) > -1 ? 30 : -1;
+    }
+    var filtered = all.map(function (it) { return { it: it, s: score(it) }; })
+      .filter(function (x) { return x.s > -1; })
+      .sort(function (a, b) { return b.s - a.s; })
+      .slice(0, 12)
+      .map(function (x) { return x.it; });
+    paletteState.filtered = filtered;
+    paletteState.index = 0;
+    var list = document.getElementById('paletteList');
+    if (!filtered.length) {
+      list.innerHTML = '<div style="padding:26px 16px;text-align:center;color:var(--ink-3);font-size:12.5px">没有匹配项</div>';
+      return;
+    }
+    list.innerHTML = filtered.map(function (it, i) {
+      return '<div class="palette__item' + (i === 0 ? ' is-active' : '') + '" data-url="' + esc(it.url) + '">' +
+        '<span class="palette__idx">' + esc(it.sub || '') + '</span>' +
+        '<span class="palette__name">' + esc(it.label) + '</span>' +
+        '<span class="palette__sub">' + esc(it.meta || '') + '</span>' +
+      '</div>';
+    }).join('');
+    Array.prototype.forEach.call(list.querySelectorAll('.palette__item'), function (el) {
+      el.addEventListener('click', function () { location.href = el.getAttribute('data-url'); });
+    });
+  }
+
+  function movePalette(dir) {
+    var items = paletteState.filtered;
+    if (!items.length) return;
+    paletteState.index = (paletteState.index + dir + items.length) % items.length;
+    var nodes = document.querySelectorAll('#paletteList .palette__item');
+    Array.prototype.forEach.call(nodes, function (n, i) {
+      n.classList.toggle('is-active', i === paletteState.index);
+    });
+    var active = nodes[paletteState.index];
+    if (active && active.scrollIntoView) active.scrollIntoView({ block: 'nearest' });
+  }
+
+  function openPaletteItem() {
+    var it = paletteState.filtered[paletteState.index];
+    if (it) location.href = it.url;
+  }
+
+  /* ---------------- 初始化 ---------------- */
+  function initReadBar() {
+    var bar = document.createElement('div');
+    bar.className = 'read-bar';
+    document.body.appendChild(bar);
+    var ticking = false;
+    function update() {
+      var h = document.documentElement.scrollHeight - window.innerHeight;
+      var p = h > 0 ? Math.min(1, window.scrollY / h) : 0;
+      bar.style.width = (p * 100).toFixed(2) + '%';
+      ticking = false;
+    }
+    window.addEventListener('scroll', function () {
+      if (!ticking) { ticking = true; requestAnimationFrame(update); }
+    }, { passive: true });
+    update();
+  }
+
+  function init() {
+    initReadBar();
+    document.addEventListener('keydown', function (e) {
+      var isK = (e.key === 'k' || e.key === 'K') && (e.metaKey || e.ctrlKey);
+      if (isK) {
+        e.preventDefault();
+        if (paletteState.open) closePalette(); else openPalette();
+      }
+      if (e.key === 'Escape' && paletteState.open) closePalette();
+      if (e.key === '/' && !paletteState.open) {
+        var tag = (document.activeElement && document.activeElement.tagName) || '';
+        if (tag !== 'INPUT' && tag !== 'TEXTAREA') {
+          e.preventDefault();
+          openPalette();
+        }
+      }
+    });
+
+    Array.prototype.forEach.call(document.querySelectorAll('[data-search]'), function (btn) {
+      btn.addEventListener('click', openPalette);
+    });
+
+    document.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-copy]');
+      if (!btn) return;
+      var block = btn.closest('.code');
+      var code = block ? block.querySelector('code') : null;
+      if (!code) return;
+      var text = code.innerText;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          btn.textContent = '已复制';
+          toast('代码已复制');
+          setTimeout(function () { btn.textContent = '复制'; }, 1600);
+        });
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = text; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); toast('代码已复制'); } catch (err) {}
+        document.body.removeChild(ta);
+      }
+    });
+
+    var burger = document.querySelector('.burger');
+    var mnav = document.querySelector('.mnav');
+    if (burger && mnav) {
+      burger.addEventListener('click', function () {
+        mnav.classList.toggle('open');
+        burger.setAttribute('aria-expanded', mnav.classList.contains('open') ? 'true' : 'false');
+      });
+    }
+
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+        });
+      }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
+      Array.prototype.forEach.call(document.querySelectorAll('.reveal'), function (el) { io.observe(el); });
+    } else {
+      Array.prototype.forEach.call(document.querySelectorAll('.reveal'), function (el) { el.classList.add('in'); });
+    }
+  }
+
+  window.SYNTAX = {
+    LANGS: LANGS,
+    TRACKS: TRACKS,
+    esc: esc,
+    pad: pad,
+    langById: langById,
+    catLabel: catLabel,
+    difficultyLabel: difficultyLabel,
+    totalLessons: totalLessons,
+    codeBlock: codeBlock,
+    highlight: highlight,
+    LANGS_LABEL: LANG_LABEL,
+    toast: toast,
+    progress: {
+      isDone: isDone,
+      toggle: toggleDone,
+      count: doneCount,
+      total: function (lang) { return totalLessons(lang); }
+    },
+    openPalette: openPalette
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();

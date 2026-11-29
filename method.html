@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>教学法 · SYNTAX 编程语言全书</title>
+<meta name="description" content="SYNTAX 的教学方法：先建模后语法、官方文档优先、项目倒逼输入、间隔复习。以及如何判断自己真的学会了一门语言。">
+<link rel="stylesheet" href="assets/css/main.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2317160f'/%3E%3Ctext x='5' y='23' font-family='monospace' font-size='18' fill='%23f7f4ed'%3E%5B%5D%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap site-head__inner">
+    <a class="brand" href="index.html" aria-label="SYNTAX 首页">
+      <span class="brand__mark">[ ]</span>
+      <span class="brand__name">SYNTAX</span>
+      <span class="brand__cn">编程语言全书</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="catalog.html">课程目录</a>
+      <a href="foundations.html">计算机基础</a>
+      <a href="paths.html">学习路径</a>
+      <a href="ai.html">AI / Agent</a>
+      <a href="method.html" aria-current="page">教学法</a>
+    </nav>
+    <div class="head-tools">
+      <button class="kbd-btn" type="button" data-search aria-label="打开搜索">
+        <span class="lbl">搜索</span><kbd>⌘K</kbd>
+      </button>
+      <button class="burger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+  <div class="mnav">
+    <div class="wrap">
+      <a href="catalog.html">课程目录</a>
+      <a href="foundations.html">计算机基础</a>
+      <a href="paths.html">学习路径</a>
+      <a href="ai.html">AI / Agent 工程</a>
+      <a href="method.html">教学法</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="page-head">
+    <div class="wrap">
+      <div class="eyebrow">教学法 / METHOD</div>
+      <h1>把「看懂」<br>换成「能交付」。</h1>
+      <p>课程结构、练习设计与复习节奏的完整说明。如果你只读一页，读这一页。</p>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <div class="method-layout">
+    <div class="prose">
+      <p class="lead">大多数人学编程的方式是：看视频 → 跟着敲 → 感觉会了 → 一周后忘光。问题不在努力，在反馈回路太短：你只验证了「代码能跑」，没有验证「我能不能独立做出来」。</p>
+
+      <p>这套课程围绕一个循环设计：<strong>建立模型 → 读一手资料 → 写出会坏的代码 → 交付一个东西</strong>。每一门语言都按这个循环拆成阶段，而不是按「第 1 章到第 20 章」平铺。</p>
+
+      <h2 id="model">一、先建模，再学语法</h2>
+      <p>语法是可以查的，模型不能。所谓模型，是这门语言对四个问题的回答：</p>
+      <ul>
+        <li><strong>内存归谁管</strong>：GC、所有权、引用计数，还是手动 free？</li>
+        <li><strong>并发怎么做</strong>：线程、协程、Actor，还是单线程事件循环？</li>
+        <li><strong>错误怎么表达</strong>：异常、返回值、Result，还是 panic？</li>
+        <li><strong>抽象靠什么</strong>：继承、接口、trait、协议，还是函数组合？</li>
+      </ul>
+      <p>这四件事决定了你写出来的代码长什么样。比如 Rust 的所有权不是为了「炫技」，它是在编译期回答「内存归谁管」；Go 的 error 返回值不是「原始」，它是把错误当成普通值来处理。模型不清，语法背得再多也只是模仿。</p>
+
+      <blockquote>学一门语言，先问它怎么失败，再问它怎么写对。</blockquote>
+
+      <h2 id="docs">二、官方文档优先，教程只做地图</h2>
+      <p>二手教程的价值是「路线」，不是「真相」。语言的语义细节、版本变更、边界行为，只有官方文档、语言规范和 API 参考能给你。每节课都附了对应章节，建议这样读：</p>
+      <ul>
+        <li><strong>Tutorial / Guide</strong>：第一遍通读，建立地图，不纠结细节。</li>
+        <li><strong>Reference</strong>：写代码时查，重点看参数、返回值、异常与边界。</li>
+        <li><strong>Spec / RFC</strong>：遇到「为什么是这样」时查，一次搞懂，终身受用。</li>
+      </ul>
+      <p>视频课的正确用法是<strong>看思路，不看打字</strong>。1.5 倍速看完一章，然后关掉视频，从空白文件重写一遍。写不出来，说明你只是「看懂了」，还没「会」。</p>
+
+      <h2 id="lesson">三、每节课的结构</h2>
+      <p>课程页里的每一节都按同一结构组织，你可以按自己的节奏使用：</p>
+      <table>
+        <thead><tr><th>模块</th><th>作用</th><th>建议用时</th></tr></thead>
+        <tbody>
+          <tr><td>本节要点</td><td>这节课必须带走的 3–4 个结论，先看它再读正文</td><td>3 分钟</td></tr>
+          <tr><td>可运行代码</td><td>最小可验证示例，先跑通，再改坏，再修好</td><td>30 分钟</td></tr>
+          <tr><td>常见坑</td><td>来自代码评审与线上事故的真实错误</td><td>10 分钟</td></tr>
+          <tr><td>课后作业</td><td>没有标准答案，必须自己动手</td><td>40–90 分钟</td></tr>
+          <tr><td>官方参考</td><td>对应章节，遇到疑问直接查一手资料</td><td>按需</td></tr>
+        </tbody>
+      </table>
+      <p>不要跳过「常见坑」。正确的写法网上到处都是，但让你加班到凌晨的，往往是那些看起来没问题的写法。</p>
+
+      <h2 id="project">四、项目倒逼输入</h2>
+      <p>每门课末尾有三级项目：L1 验证语法，L2 验证工程，L3 验证交付。判断标准只有三条：能跑、能演示、别人能用。做不到第三点，说明你还停在「练习」阶段。</p>
+      <p>项目不要追求大。一个能用的命令行工具，胜过一个半成品的「平台」。做完之后写一份 README，说明它解决什么问题、怎么运行、有什么已知限制——这份文档本身就是能力证明。</p>
+
+      <h2 id="review">五、复习节奏：1 天 / 7 天 / 30 天</h2>
+      <p>遗忘是正常的，不复习才是问题。每节课结束后，按这个节奏回看：</p>
+      <ul>
+        <li><strong>1 天后</strong>：不看资料，用自己的话复述本节要点。</li>
+        <li><strong>7 天后</strong>：重做课后作业，这次不查代码示例。</li>
+        <li><strong>30 天后</strong>：把这个知识点用在一个新场景里，或者讲给别人听。</li>
+      </ul>
+      <p>课程页支持标记「已完成」，进度保存在本地。它不是勋章，是让你知道哪些章节该回看。</p>
+
+      <h2 id="mastery">六、怎么判断自己真的会了</h2>
+      <p>三个层次，逐级验证：</p>
+      <ul>
+        <li><strong>能解释</strong>：不看资料，讲清这个机制为什么这样设计，代价是什么。</li>
+        <li><strong>能调试</strong>：给它一个错误输入，你能定位到哪一行、为什么错、怎么修。</li>
+        <li><strong>能迁移</strong>：换一个框架或语言，你还能用同样的思路解决问题。</li>
+      </ul>
+      <p>只做到第一层，是「知道」；做到第二层，是「会用」；做到第三层，才算「掌握」。面试和真实工作考的，基本都是第二、三层。</p>
+
+      <h2 id="maintain">七、课程怎么维护</h2>
+      <p>技术内容会过期，这是事实。我们的处理方式是：</p>
+      <ul>
+        <li>每门课标注<strong>版本基线</strong>，例如 Python 3.13、Rust 1.84、.NET 9。</li>
+        <li>按季度对照官方发布说明校对，弃用的 API 直接替换，不留「历史包袱」。</li>
+        <li>代码示例保持最小可运行，不依赖特定 IDE 或商业工具。</li>
+        <li>发现错误欢迎反馈，修订记录会标注在课程页底部。</li>
+      </ul>
+
+      <h2 id="faq">八、常见问题</h2>
+      <details class="faq-item">
+        <summary>零基础应该先学哪门？<span class="lesson__plus"></span></summary>
+        <div class="faq-body">先确定方向，再选语言。想做 Web 就从 HTML/CSS + JavaScript 开始；想做数据或 AI 就从 Python 开始；想理解计算机就先学 C。不要因为「Python 简单」就选它，然后去做前端。</div>
+      </details>
+      <details class="faq-item">
+        <summary>要不要同时学多门语言？<span class="lesson__plus"></span></summary>
+        <div class="faq-body">不要。第一门语言要学到能独立做项目，再学第二门。第二门的选择标准是「补足第一门的短板」：比如 JS 之后学 TypeScript，Python 之后学 Go 或 Rust。</div>
+      </details>
+      <details class="faq-item">
+        <summary>看视频很顺，一写就废，怎么办？<span class="lesson__plus"></span></summary>
+        <div class="faq-body">正常。看视频是「识别」，写代码是「回忆」，两者难度差一个量级。解法是关掉视频，从空白文件重写，卡住了只查官方文档，不回头看视频。慢，但有效。</div>
+      </details>
+      <details class="faq-item">
+        <summary>课程会不会太旧？<span class="lesson__plus"></span></summary>
+        <div class="faq-body">每门课都标注版本基线，并按季度校对。语言的核心模型变化很慢，变的是工具链和 API。课程会把「稳定的核心」和「会变的外围」分开讲，方便你自己跟进更新。</div>
+      </details>
+      <details class="faq-item">
+        <summary>学完能找到工作吗？<span class="lesson__plus"></span></summary>
+        <div class="faq-body">课程负责把你从「不会」带到「能交付」，找工作还需要作品、表达和运气。建议每学完一个方向就上线一个真实项目，并写清楚你的技术决策——面试官更关心你为什么这么做。</div>
+      </details>
+    </div>
+      <aside class="method-toc" aria-label="本页目录">
+        <h4>本页目录</h4>
+        <a href="#model"><span>01</span>先建模，再学语法</a>
+        <a href="#docs"><span>02</span>官方文档优先</a>
+        <a href="#lesson"><span>03</span>每节课的结构</a>
+        <a href="#project"><span>04</span>项目倒逼输入</a>
+        <a href="#review"><span>05</span>复习节奏</a>
+        <a href="#mastery"><span>06</span>如何判断学会了</a>
+        <a href="#maintain"><span>07</span>课程维护</a>
+        <a href="#faq"><span>08</span>常见问题</a>
+        <div class="method-toc__note">全文约 2,600 字<br>阅读约 12 分钟</div>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <div class="foot-brand__name">SYNTAX</div>
+        <p>一个不追热点的编程语言课程站。覆盖 49 门语言、8 条开发方向，内容按官方文档持续校对。</p>
+      </div>
+      <div class="foot-col">
+        <h4>课程</h4>
+        <a href="catalog.html">全部语言</a>
+        <a href="syllabus.html">课程总览</a>
+        <a href="paths.html">学习路径</a>
+        <a href="ai.html">AI / Agent 工程</a>
+        <a href="method.html">教学法</a>
+      </div>
+      <div class="foot-col">
+        <h4>方向</h4>
+        <a href="paths.html#frontend">Web 前端</a>
+        <a href="paths.html#backend">后端 / 云原生</a>
+        <a href="paths.html#mobile">移动端</a>
+        <a href="paths.html#systems">系统 / 嵌入式</a>
+      </div>
+      <div class="foot-col">
+        <h4>一手资料</h4>
+        <a href="https://developer.mozilla.org/zh-CN/" target="_blank" rel="noopener">MDN Web Docs</a>
+        <a href="https://doc.rust-lang.org/book/" target="_blank" rel="noopener">The Rust Book</a>
+        <a href="https://go.dev/tour/" target="_blank" rel="noopener">A Tour of Go</a>
+        <a href="https://docs.python.org/3/tutorial/" target="_blank" rel="noopener">Python Tutorial</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 SYNTAX · 编程语言全书</span>
+      <span>内容以官方最新稳定版为准 · 按季度校对</span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/js/data/langs-web.js"></script>
+<script src="assets/js/data/langs-mobile.js"></script>
+<script src="assets/js/data/langs-systems.js"></script>
+<script src="assets/js/data/langs-backend.js"></script>
+<script src="assets/js/data/langs-data.js"></script>
+<script src="assets/js/data/langs-script.js"></script>
+<script src="assets/js/data/langs-extra.js"></script>
+<script src="assets/js/data/langs-extra2.js"></script>
+<script src="assets/js/data/specs-core.js"></script>
+<script src="assets/js/data/specs-g1.js"></script>
+<script src="assets/js/data/specs-a1.js"></script>
+<script src="assets/js/data/specs-a2.js"></script>
+<script src="assets/js/data/specs-b1.js"></script>
+<script src="assets/js/data/specs-b2.js"></script>
+<script src="assets/js/data/specs-c1.js"></script>
+<script src="assets/js/data/specs-c2.js"></script>
+<script src="assets/js/data/specs-d1.js"></script>
+<script src="assets/js/data/specs-d2.js"></script>
+<script src="assets/js/data/specs-e1.js"></script>
+<script src="assets/js/data/specs-e2.js"></script>
+<script src="assets/js/data/specs-f1.js"></script>
+<script src="assets/js/data/specs-f2.js"></script>
+<script src="assets/js/data/curriculum.js"></script>
+<script src="assets/js/data/meta.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/compiler.js"></script>
+<script src="assets/js/runner.js"></script>
+<script src="assets/js/ai-tutor.js"></script>
+</body>
+</html>
