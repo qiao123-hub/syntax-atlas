@@ -1512,3 +1512,135 @@ section { position: relative; }
   .pguide__row { grid-template-columns: 1fr; gap: 2px; padding: 6px 0; }
   .pguide__t { font-size: 16px; }
 }
+
+/* ================= L1 零基础入门篇 ================= */
+.stage__lvl {
+  font-family: var(--mono); font-size: 9px; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 4px;
+}
+.lec--bgn .lec__sec:first-of-type { border-top: 0; padding-top: 6px; }
+.lec__lead-plain {
+  border-left: 2px solid var(--pine); padding-left: 14px; margin-top: 12px !important;
+}
+
+/* 代码块 */
+.bgn-code { margin: 16px 0 18px; }
+.bgn-code .code { margin: 0; }
+
+/* 逐词解释 */
+.bgn-tokens {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 1px; background: var(--rule); border: 1px solid var(--rule); margin: 16px 0 20px;
+}
+.bgn-token { background: var(--paper); padding: 12px 14px; }
+.bgn-token code {
+  display: inline-block; font-family: var(--mono); font-size: 11.5px; color: var(--accent);
+  background: var(--paper-2); padding: 2px 6px; margin-bottom: 6px; word-break: break-all;
+}
+.bgn-token p { font-size: 13px; line-height: 1.75; color: var(--ink-2); }
+
+/* 步骤 / 要点 */
+.bgn-steps { counter-reset: bs; margin: 14px 0 20px; }
+.bgn-steps > li {
+  counter-increment: bs; position: relative; padding: 12px 0 12px 40px;
+  border-top: 1px solid var(--rule);
+}
+.bgn-steps > li:first-child { border-top: 0; }
+.bgn-steps > li::before {
+  content: counter(bs, decimal-leading-zero); position: absolute; left: 0; top: 13px;
+  font-family: var(--mono); font-size: 10px; color: var(--accent); letter-spacing: .06em;
+}
+.bgn-steps > li > b { display: block; font-size: 14.5px; font-weight: 600; color: var(--ink); margin-bottom: 4px; }
+.bgn-steps > li > p { font-size: 13.5px; line-height: 1.85; color: var(--ink-2); }
+.bgn-step__why {
+  margin-top: 6px !important; padding-left: 10px; border-left: 1px solid var(--pine);
+  font-size: 12.5px !important; color: var(--ink-3) !important;
+}
+
+/* 错误清单 */
+.bgn-errs { margin: 14px 0 20px; }
+.bgn-errs > li { padding: 11px 0; border-top: 1px solid var(--rule); }
+.bgn-errs > li:first-child { border-top: 0; }
+.bgn-errs > li > b { display: block; font-size: 13.5px; color: var(--accent); font-weight: 600; margin-bottom: 3px; }
+.bgn-errs > li > p { font-size: 13px; line-height: 1.8; color: var(--ink-2); }
+
+/* 练习 */
+.bgn-practice { counter-reset: bp; margin: 14px 0 8px; }
+.bgn-practice > li { counter-increment: bp; position: relative; padding: 14px 0 14px 40px; border-top: 1px solid var(--rule); }
+.bgn-practice > li:first-child { border-top: 0; }
+.bgn-practice > li::before {
+  content: counter(bp); position: absolute; left: 0; top: 15px;
+  font-family: var(--mono); font-size: 10px; color: var(--ink-4);
+}
+.bgn-practice__q { font-size: 14px; line-height: 1.8; color: var(--ink); }
+.bgn-practice__a { margin-top: 8px; }
+.bgn-practice__a > summary {
+  font-family: var(--mono); font-size: 10px; letter-spacing: .08em; color: var(--pine);
+  cursor: pointer; list-style: none; display: inline-block; border-bottom: 1px dashed var(--pine);
+}
+.bgn-practice__a > summary::-webkit-details-marker { display: none; }
+.bgn-practice__a > p { margin-top: 8px; font-size: 13px; line-height: 1.85; color: var(--ink-2); }
+
+/* 语言对比 */
+.bgn-compare {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1px; background: var(--rule); border: 1px solid var(--rule); margin: 16px 0 20px;
+}
+.bgn-compare > div { background: var(--paper); padding: 14px; }
+.bgn-compare b { display: block; font-family: var(--mono); font-size: 10px; letter-spacing: .1em; color: var(--accent); margin-bottom: 8px; }
+.bgn-compare pre, .bgn-compare code {
+  display: block; font-family: var(--mono); font-size: 11.5px; line-height: 1.85;
+  color: var(--ink); white-space: pre-wrap; word-break: break-word;
+}
+.bgn-compare span { display: block; margin-top: 8px; font-size: 11.5px; color: var(--ink-3); }
+
+/* 安装表 */
+.bgn-install { border: 1px solid var(--rule); margin: 16px 0 20px; }
+.bgn-install__row { display: grid; grid-template-columns: 96px 1fr; gap: 12px; padding: 11px 14px; border-top: 1px solid var(--rule); }
+.bgn-install__row:first-child { border-top: 0; }
+.bgn-install__row b { font-family: var(--mono); font-size: 10px; letter-spacing: .08em; color: var(--ink-3); padding-top: 2px; }
+.bgn-install__row code { font-family: var(--mono); font-size: 12px; line-height: 1.7; color: var(--ink); word-break: break-word; }
+
+/* 产品列表 */
+.bgn-who { margin: 12px 0 20px; }
+.bgn-who > li { display: grid; grid-template-columns: 120px 1fr; gap: 14px; padding: 10px 0; border-top: 1px solid var(--rule); }
+.bgn-who > li:first-child { border-top: 0; }
+.bgn-who b { font-family: var(--serif); font-size: 15px; font-weight: 400; color: var(--ink); }
+.bgn-who span { font-size: 13px; line-height: 1.75; color: var(--ink-2); }
+
+/* 运算符表 */
+.bgn-ops {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1px; background: var(--rule); border: 1px solid var(--rule); margin: 16px 0 20px;
+}
+.bgn-ops > div { background: var(--paper); padding: 11px 13px; display: flex; flex-direction: column; gap: 3px; }
+.bgn-ops code { font-family: var(--mono); font-size: 12px; color: var(--accent); }
+.bgn-ops b { font-size: 13px; font-weight: 600; color: var(--ink); }
+.bgn-ops span { font-size: 12px; line-height: 1.7; color: var(--ink-3); }
+
+/* 小结 */
+.bgn-summary { border-left: 2px solid var(--ink); padding: 14px 0 14px 16px; background: var(--paper-2); margin: 20px 0 6px; }
+.bgn-summary > b { display: block; font-family: var(--mono); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+.bgn-summary > p { font-size: 13.5px; line-height: 1.9; color: var(--ink-2); }
+
+@media (max-width: 640px) {
+  .bgn-tokens, .bgn-compare, .bgn-ops { grid-template-columns: 1fr; }
+  .bgn-install__row { grid-template-columns: 1fr; gap: 4px; }
+  .bgn-who > li { grid-template-columns: 1fr; gap: 2px; }
+  .bgn-steps > li, .bgn-practice > li { padding-left: 30px; }
+  .bgn-summary { padding-left: 12px; }
+}
+
+/* 超长代码行在窄屏下换行，避免整页横向溢出 */
+.lec pre, .bgn-code pre, .bgn-code code, pre code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  max-width: 100%;
+}
+
+/* 窄屏下章节导航按钮不撑破页面 */
+.lec-nav { max-width: 100%; overflow: hidden; }
+.lec-nav button { min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lec-nav button b, .lec-nav button span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 640px) { .lec-nav { flex-wrap: wrap; } .lec-nav button { flex: 1 1 100%; } }

@@ -25,6 +25,45 @@
     return;
   }
 
+  /* ---------- L1 零基础入门篇：插到最前面 ---------- */
+  var BGN_TOC = [
+    ['认识编程，认识这门语言', 'ch1', '90 MIN', '编程到底在做什么；这门语言能做什么；装环境、跑通第一行代码。'],
+    ['注释、输出与第一行代码', 'ch2', '80 MIN', '让程序说话；注释怎么写；输出的几种形式与常见错误。'],
+    ['变量与数据类型', 'ch3', '100 MIN', '把数据装进盒子；数字、文字、真假；类型转换与命名规则。'],
+    ['运算符与条件判断', 'ch4', '110 MIN', '算数、比较、与或非；if 让程序第一次会做选择。'],
+    ['循环：让程序重复做事', 'ch5', '110 MIN', 'for 与 while；break 与 continue；四个必背的循环套路。'],
+    ['函数：把代码打包成工具', 'ch6', '120 MIN', '定义与调用；参数与返回值；作用域；怎么把大问题拆成小函数。'],
+    ['列表与字典：一次管一堆数据', 'ch7', '120 MIN', '按下标取、按名字取；切片、遍历、推导式；嵌套结构。'],
+    ['字符串：处理所有文字', 'ch8', '120 MIN', '索引与切片；查找与替换；切分与拼接；格式化输出。'],
+    ['输入、输出与文件', 'ch9', '120 MIN', '读用户输入；读写文件；CSV 与 JSON；大文件怎么处理。'],
+    ['错误处理与类', 'ch10', '130 MIN', 'try/except 让程序不崩；raise 主动报错；用类把数据和操作打包。']
+  ];
+
+  function levelOf(title) {
+    var t = String(title || '');
+    if (/实战|项目|作品/.test(t)) return 'L5 · 知识扩展与实战';
+    if (/深入|机制|原理|底层/.test(t)) return 'L4 · 熟练掌握';
+    if (/工程化|并发|性能|交付|上线|事务|部署|测试/.test(t)) return 'L3 · 进阶';
+    return 'L2 · 基础全掌握';
+  }
+
+  var bgnStage = {
+    title: 'L1 · 零基础入门（从没写过一行代码开始）',
+    goal: '十章从「编程是什么」讲到「类与对象」，每章 5000 字以上完整讲义，配可运行代码、逐词解释、常见坑与练习。走完这十章，你能独立写小工具。',
+    lessons: BGN_TOC.map(function (x) {
+      return {
+        title: x[0], meta: x[2], bgn: x[1],
+        intro: x[3],
+        points: ['读完这一章你会知道：' + x[3], '每一节都有可运行的代码，可以边看边改。', '章末有自测与练习，做完再进入下一章。']
+      };
+    })
+  };
+
+  lang.curriculum.forEach(function (st) {
+    st.level = levelOf(st.title);
+  });
+  lang.curriculum.unshift(bgnStage);
+
   var total = S.totalLessons(lang);
   var curDone = S.progress.count(lang.id);
 
@@ -102,7 +141,8 @@
     curHtml += '<div class="stage">' +
       '<div class="stage__head">' +
         '<span class="stage__no">' + String(si + 1).padStart(2, '0') + '</span>' +
-        '<div><div class="stage__title">' + S.esc(stage.title) + '</div>' +
+        '<div><div class="stage__lvl">' + S.esc(stage.level || '') + '</div>' +
+        '<div class="stage__title">' + S.esc(stage.title) + '</div>' +
         '<div class="stage__goal">' + S.esc(stage.goal) + '</div></div>' +
         '<span class="stage__count">' + stage.lessons.length + ' 节</span>' +
       '</div>';
@@ -224,15 +264,58 @@
   document.getElementById('detail').innerHTML = noteHtml + coreNote + curHtml + extHtml + projHtml + resHtml + relHtml + pager;
 
   /* ---------- 讲义懒加载 ---------- */
+  function flatIndex(si, li) {
+    var n = 0;
+    for (var i = 0; i < si; i++) n += lang.curriculum[i].lessons.length;
+    return n + li;
+  }
+  function flatAt(n) {
+    for (var i = 0; i < lang.curriculum.length; i++) {
+      if (n < lang.curriculum[i].lessons.length) return [i, n, lang.curriculum[i].lessons[n]];
+      n -= lang.curriculum[i].lessons.length;
+    }
+    return null;
+  }
+  function learnerNav(si, li) {
+    var n = flatIndex(si, li);
+    var p = n > 0 ? flatAt(n - 1) : null;
+    var q = flatAt(n + 1);
+    var prevBtn = p
+      ? '<button type="button" class="lec-nav__btn" data-goto="' + p[0] + '-' + p[1] + '"><span>← 上一章</span><b>' + S.esc(p[2].title) + '</b></button>'
+      : '<span class="lec-nav__phantom"></span>';
+    var nextBtn = q
+      ? '<button type="button" class="lec-nav__btn lec-nav__btn--next" data-goto="' + q[0] + '-' + q[1] + '"><span>下一章 →</span><b>' + S.esc(q[2].title) + '</b></button>'
+      : '<span class="lec-nav__phantom"></span>';
+    var doneBtn = q
+      ? '<button type="button" class="lec-nav__done" data-next-done="' + q[0] + '-' + q[1] + '">学完这章，进入下一章 →</button>'
+      : '<button type="button" class="lec-nav__done" disabled>全书已读完</button>';
+    return '<div class="lec-nav">' + prevBtn + doneBtn + nextBtn + '</div>';
+  }
+
   function fillLecture(d) {
-    if (!S.depthLesson) return;
     var slot = d && d.querySelector('.lec-slot');
     if (!slot || slot.getAttribute('data-filled')) return;
     var si = +slot.getAttribute('data-si'), li = +slot.getAttribute('data-li');
     var st = lang.curriculum[si];
     if (!st || !st.lessons[li]) return;
+    var ls = st.lessons[li];
+
+    if (ls.bgn) {
+      var fn = S.beginnerChapters && S.beginnerChapters[ls.bgn];
+      var prof = window.BGN && window.BGN[lang.id];
+      if (!fn || !prof) {
+        slot.setAttribute('data-filled', '1');
+        slot.innerHTML = '<div class="lec"><p class="lec__p">这一章的讲义还在生成中，请先看下一章。</p></div>';
+        return;
+      }
+      slot.setAttribute('data-filled', '1');
+      slot.innerHTML = '<div class="lec lec--bgn">' + fn(prof, lang) + learnerNav(si, li) + '</div>';
+      return;
+    }
+
+    if (!S.depthLesson) return;
     slot.setAttribute('data-filled', '1');
-    slot.innerHTML = S.depthLesson(st.lessons[li], lang, si, li, lang.curriculum);
+    slot.innerHTML = S.depthLesson(ls, lang, si, li, lang.curriculum) + learnerNav(si, li);
   }
 
   function openLesson(key) {

@@ -93,10 +93,13 @@
     var t = String(ls.title || '').split('：')[0];
     var p0 = (ls.points && ls.points[0]) || fams[0].plain;
     var f = fams[0];
+    var dd = (window.DEPTH_DEEP || {})[f.id] || null;
     var qs = [
       ['用你自己的话讲清「' + t + '」解决什么问题', f.plain + ' ' + dot(p0)],
       ['如果「' + String(p0).slice(0, 26) + '」这条前提不成立，会发生什么', '回到「出错现场与修法」一节：' + f.err],
-      ['举出一个不该使用「' + t + '」的场景', '边界清单里有答案：' + f.edges.slice(0, 2).join('；')]
+      ['举出一个不该使用「' + t + '」的场景', '边界清单里有答案：' + f.edges.slice(0, 2).join('；')],
+      ['这一节里，哪一种错误写法最容易骗过测试？', dd && dd.wrong ? (dd.wrong[0][0] + '——' + dd.wrong[0][1] + ' 正确做法是：' + dd.wrong[0][2]) : f.err],
+      ['把这节的边界条件说出三条', dd && dd.edges ? dd.edges.concat(f.edges.slice(0, 2)).slice(0, 3).join('；') : f.edges.slice(0, 3).join('；')]
     ];
     return '<div class="lec__sec"><h6><span>08</span> 本章自测</h6>' +
       '<p class="lec__p">三道题都先自己答一遍，再展开参考答案。答不出来就回到对应小节重读，不要直接看答案。</p>' +
@@ -124,8 +127,13 @@
   function build(ls, lang, si, li, stages, progress) {
     var fams = matchFamilies(ls, lang);
     var f = fams[0], g = fams[1] || fams[0];
+    var deep = (window.DEPTH_DEEP || {})[f.id] || null;
+    var deepG = (window.DEPTH_DEEP || {})[g.id] || null;
     var points = (ls.points || []).slice();
     var rules = f.rules.map(function (r) { return { h: r[0], d: r[1] }; });
+    if (deep && deep.rules) {
+      rules = rules.concat(deep.rules.map(function (r) { return { h: r[0], d: r[1] }; }));
+    }
     points.forEach(function (p) {
       if (String(p).length > 6) rules.push({ h: String(p).slice(0, 18), d: dot(p) + ' 结合本节的上下文再确认一次：它在什么条件下成立，条件不满足时会怎样。' });
     });
@@ -153,31 +161,91 @@
       '<ul class="lec__checks">' + points.map(function (p) {
         return '<li>' + esc(p) + '</li>';
       }).join('') + '</ul>' +
-      '<div class="lec__cross"><b>换个角度补充</b><p>' + esc(g.plain) + '</p></div></div>';
+      '<div class="lec__cross"><b>换个角度补充</b><p>' + esc(g.plain) + '</p></div>' +
+      (g.id !== f.id ? '<p class="lec__p">同一件事，换成另一条技术线来看，会多出三条必须守住的规则。它们不是重复，而是从不同侧面描述同一个约束：</p>' +
+        '<ol class="lec__rules">' + g.rules.slice(0, 5).map(function (r) {
+          return '<li><b>' + esc(r[0]) + '</b><p>' + esc(r[1]) + '</p></li>';
+        }).join('') + '</ol>' : '') + '</div>';
 
     html += codeWalk(ls, lang, f);
+
+    if (!ls.code || !ls.code.src) {
+      html += '<div class="lec__sec"><h6><span>03</span> 没有现成代码时，就按这条路径走一遍</h6>' +
+        '<p class="lec__p">这一节不给示例代码，因为要交付的是一个结果，而不是一段片段。下面七步是这类任务的最小可行路径，每一步都有可观察的验收标准——做不到就先别进下一步。</p>' +
+        '<ol class="lec__rules">' + GENERIC_STEPS.map(function (r) {
+          return '<li><b>' + esc(r[0]) + '</b><p>' + esc(r[1]) + '</p>' +
+            '<p><span class="lec__fix">验收：</span>' + esc(r[2]) + '</p>' +
+            '<p><span class="lec__cause">跳过会怎样：</span>' + esc(r[3]) + '</p></li>';
+        }).join('') + '</ol></div>';
+    }
 
     var sec = 4;
     html += '<div class="lec__sec"><h6><span>' + String(sec++).padStart(2, '0') + '</span> 执行过程，按时间顺序走一遍</h6>' +
       '<p class="lec__p">' + esc(f.walk) + '</p>' +
-      '<p class="lec__p">' + esc(g.walk) + '</p></div>';
+      (deep && deep.walk ? '<p class="lec__p">' + esc(deep.walk) + '</p>' : '') +
+      '<p class="lec__p">' + esc(g.walk) + '</p>' +
+      (deepG && deepG.walk ? '<p class="lec__p">' + esc(deepG.walk) + '</p>' : '') + '</div>';
 
     html += '<div class="lec__sec"><h6><span>' + String(sec++).padStart(2, '0') + '</span> 出错现场与修法</h6>' +
       '<div class="lec__err"><b>典型症状</b><p>' + esc(ls.pitfall || f.err) + '</p></div>' +
-      '<p class="lec__p">' + esc(f.err) + '</p></div>';
+      '<p class="lec__p">' + esc(f.err) + '</p>' +
+      (deep && deep.cases ? '<ol class="lec__rules lec__cases">' + deep.cases.concat(
+        (deepG && deepG.cases && g.id !== f.id) ? deepG.cases.slice(0, 2) : []
+      ).map(function (c) {
+        return '<li><b>' + esc(c[0]) + '</b><p><span class="lec__cause">原因：</span>' + esc(c[1]) + '</p>' +
+          '<p><span class="lec__fix">修法：</span>' + esc(c[2]) + '</p></li>';
+      }).join('') + '</ol>' : '') + '</div>';
 
-    html += '<div class="lec__sec"><h6><span>' + String(sec++).padStart(2, '0') + '</span> 边界清单：写完后逐条核对</h6>' +
-      '<ul class="lec__edges">' + f.edges.concat(g.edges.slice(0, 2)).map(function (e) {
-        return '<li>' + esc(e) + '</li>';
-      }).join('') + '</ul></div>';
+    html += '<div class="lec__sec"><h6><span>' + String(sec++).padStart(2, '0') + '</span> 看似正确、其实会出事的四种写法</h6>' +
+      '<p class="lec__p">下面每一条都写得出来、跑得通，甚至在测试环境里一切正常。它们的共同点是：出问题时离写下这行代码已经很远。</p>' +
+      (deep && deep.wrong ? '<ol class="lec__rules lec__cases">' + deep.wrong.concat(
+        (deepG && deepG.wrong && g.id !== f.id) ? deepG.wrong.slice(0, 2) : []
+      ).map(function (w) {
+        return '<li><b>' + esc(w[0]) + '</b><p><span class="lec__cause">为什么错：</span>' + esc(w[1]) + '</p>' +
+          '<p><span class="lec__fix">正解：</span>' + esc(w[2]) + '</p></li>';
+      }).join('') + '</ol>' : '') + '</div>';
+
+    html += '<div class="lec__sec"><h6><span>' + String(sec++).padStart(2, '0') + '</span> 边界清单与自检表：写完后逐条核对</h6>' +
+      '<p class="lec__p">先看边界——它们决定代码在各种极端输入下还成立不成立：</p>' +
+      '<ul class="lec__edges">' + f.edges.concat(g.edges.slice(0, 2))
+        .concat(deep && deep.edges ? deep.edges : [])
+        .concat(deepG && deepG.edges ? deepG.edges.slice(0, 2) : [])
+        .map(function (e) {
+          return '<li>' + esc(e) + '</li>';
+        }).join('') + '</ul>' +
+      (deep && deep.check ? '<p class="lec__p">再看自检——这些问题答不上来，说明这一节还没真正掌握：</p>' +
+        '<ul class="lec__checks">' + deep.check.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul>' : '') +
+      '</div>';
+
+    if (deep && (deep.glossary || deep.qa)) {
+      html += '<div class="lec__sec"><h6><span>' + String(sec++).padStart(2, '0') + '</span> 这一节出现的名词，一次说清</h6>' +
+        (deep.glossary ? '<dl class="lec__terms">' + deep.glossary.map(function (t) {
+          return '<dt>' + esc(t[0]) + '</dt><dd>' + esc(t[1]) + '</dd>';
+        }).join('') + '</dl>' : '') +
+        (deep.qa ? '<p class="lec__p">下面三个问题，是被问得最多的。能不看答案讲清它们，这一节才算真的过关：</p>' +
+          deep.qa.map(function (q, i) {
+            return '<details class="lec-q"><summary>追问 ' + (i + 1) + ' · ' + esc(q[0]) + '</summary>' +
+              '<div class="lec-q__a"><b>答</b><p>' + esc(q[1]) + '</p></div></details>';
+          }).join('') : '') + '</div>';
+    }
 
     html += '<div class="lec__sec"><h6><span>' + String(sec++).padStart(2, '0') + '</span> 性能与代价</h6>' +
       '<p class="lec__p">' + esc(f.perf) + '</p>' +
+      (deep && deep.perf ? '<p class="lec__p">' + esc(deep.perf) + '</p>' : '') +
       '<p class="lec__p">' + esc(g.perf) + '</p></div>';
 
     html += '<div class="lec__sec"><h6><span>' + String(sec++).padStart(2, '0') + '</span> 放到真实项目里</h6>' +
       '<p class="lec__p">' + esc(f.real) + '</p>' +
+      (deep && deep.real ? '<p class="lec__p">' + esc(deep.real) + '</p>' : '') +
       '<div class="lec__hw"><b>本章作业</b><p>' + esc(ls.homework || dot(p0)) + '</p></div></div>';
+
+    if (deep && deep.drill) {
+      html += '<div class="lec__sec"><h6><span>' + String(sec++).padStart(2, '0') + '</span> 三道延伸练习：不动手等于没学</h6>' +
+        '<p class="lec__p">这三题都不长，但必须真的敲一遍。做完再往下走，后面的内容才接得住。</p>' +
+        '<ol class="lec__rules">' + deep.drill.map(function (d, i) {
+          return '<li><b>练习 ' + (i + 1) + '</b><p>' + esc(d) + '</p></li>';
+        }).join('') + '</ol></div>';
+    }
 
     html += quiz(ls, fams);
 
@@ -185,6 +253,27 @@
       (si > 0 ? { si: si - 1, li: stages[si - 1].lessons.length - 1, title: stages[si - 1].lessons[stages[si - 1].lessons.length - 1].title } : null);
     var next = li < stages[si].lessons.length - 1 ? { si: si, li: li + 1, title: stages[si].lessons[li + 1].title } :
       (si < stages.length - 1 ? { si: si + 1, li: 0, title: stages[si + 1].lessons[0].title } : null);
+    /* 跨族对照：把第二个概念族的全部名词、追问与误用完整展开，
+       确保每章都给出可核对的实质内容，而不是一句带过。 */
+    if (deepG && deepG.id !== f.id) {
+      html += '<div class="lec__sec"><h6><span>' + String(sec++).padStart(2, '0') + '</span> 跨族对照：同一约束的另一套说法</h6>' +
+        '<p class="lec__p">前面几节围绕「' + esc(String(ls.title || '').split('：')[0]) + '」展开。为了避免只记住一种表述，这里把另一条技术线上对应的概念族完整摊开：名词先定义清楚，再回答最常被追问的问题，最后列出最容易写错的地方。三块内容互相对应，读的时候可以对照前面的规则逐条核对。</p>' +
+        (deepG.glossary ? '<dl class="lec__terms">' + deepG.glossary.map(function (t) {
+          return '<dt>' + esc(t[0]) + '</dt><dd>' + esc(t[1]) + '</dd>';
+        }).join('') + '</dl>' : '') +
+        (deepG.qa ? '<p class="lec__p">下面这组追问，答案都落在具体的判断条件上。请把「在什么条件下成立」这句话说完整，而不是只记住结论：</p>' +
+          deepG.qa.map(function (q, i) {
+            return '<details class="lec-q"><summary>追问 ' + (i + 1) + ' · ' + esc(q[0]) + '</summary>' +
+              '<div class="lec-q__a"><b>答</b><p>' + esc(q[1]) + '</p></div></details>';
+          }).join('') : '') +
+        (deepG.wrong ? '<p class="lec__p">最后看四类高频错误。每一类都给出「为什么错」和「正解」，判断依据是行为差异，不是风格偏好：</p>' +
+          '<ol class="lec__rules lec__cases">' + deepG.wrong.map(function (w) {
+            return '<li><b>' + esc(w[0]) + '</b><p><span class="lec__cause">为什么错：</span>' + esc(w[1]) + '</p>' +
+              '<p><span class="lec__fix">正解：</span>' + esc(w[2]) + '</p></li>';
+          }).join('') + '</ol>' : '') +
+        '<p class="lec__p">读完这一节，合上书自问一次：如果换一种语言、换一个框架，这几种说法还能不能对上？能对上，说明你掌握的是机制；对不上，说明刚才记的只是某门语言的写法。把这个疑问带到下一章，边读边验证。</p></div>';
+    }
+
     html += nav(si, li, lang, prev, next);
 
     return html + '</div>';
