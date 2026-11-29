@@ -2,6 +2,21 @@
 (function () {
   'use strict';
 
+  /* 数据脚本被 CDN 拦下时（GitHub Pages 偶发 502），页面会只剩一部分语言。
+     这里做一次自愈：数据明显残缺就重载一遍，8 秒内不重复触发，避免死循环。 */
+  (function selfHeal() {
+    var langs = window.LANGS || [];
+    if (!langs.length) return;                                  // 本页不依赖语言表
+    var wantsSpecs = !!document.querySelector('script[src*="data/specs.js"]');
+    var nS = Object.keys(window.SPECS || {}).length;
+    if (langs.length >= 48 && (!wantsSpecs || nS >= 40)) return;
+    var KEY = 'syntax.healAt', last = 0;
+    try { last = parseInt(sessionStorage.getItem(KEY) || '0', 10) || 0; } catch (e) {}
+    if (Date.now() - last < 8000) return;
+    try { sessionStorage.setItem(KEY, String(Date.now())); } catch (e) {}
+    location.reload();
+  })();
+
   var LANGS = window.LANGS || [];
   var TRACKS = window.TRACKS || [];
 
