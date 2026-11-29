@@ -11,6 +11,15 @@
     return !!RUNNABLE[String(lang || '').toLowerCase()];
   }
 
+  function errText(err) {
+    var m = err && err.message ? err.message : String(err);
+    if (/Failed to fetch|NetworkError|ERR_CERT|ERR_CONNECTION|Load failed/i.test(m)) {
+      return '✗ 无法连接编译服务。常见原因：网络不通、公司或校园代理的证书不被浏览器信任、服务临时故障。\n' +
+        '请检查网络后重试；若在代理环境下，需要先让浏览器信任代理根证书。\n原始信息：' + m;
+    }
+    return '✗ ' + m;
+  }
+
   /* ---------------- JavaScript ---------------- */
   function runJS(code, timeout) {
     return new Promise(function (resolve) {
@@ -130,7 +139,7 @@
       run(codeEl.textContent, lang).then(function (res) {
         renderResult(res, out);
       }).catch(function (err) {
-        out.textContent = '✗ ' + (err && err.message ? err.message : err);
+        out.textContent = errText(err);
       }).then(function () {
         btn.disabled = false;
       });
@@ -208,7 +217,7 @@
         renderResult(res, out);
         status.textContent = '已运行 · ' + new Date().toLocaleTimeString('zh-CN', { hour12: false });
       }).catch(function (err) {
-        out.textContent = '✗ ' + (err && err.message ? err.message : err);
+        out.textContent = errText(err);
       });
     }
 

@@ -117,21 +117,24 @@
           '<span class="lesson__plus" aria-hidden="true"></span>' +
         '</summary>' +
         '<div class="lesson__body">' +
-          (ls.intro ? '<p class="lesson__intro">' + S.esc(ls.intro) + '</p>' : '') +
-          '<div class="lesson__cols">' +
-            '<div class="lesson__block"><h5>本节要点</h5><ul class="lesson__points">' +
-              (ls.points || []).map(function (p) { return '<li>' + S.esc(p) + '</li>'; }).join('') +
-            '</ul></div>' +
-            '<div class="lesson__block"><h5>讲师提醒</h5>' +
-              (ls.pitfall ? '<div class="pitfall" style="margin-top:0"><b>常见坑</b>　' + S.esc(ls.pitfall) + '</div>' : '') +
-              (ls.homework ? '<div class="homework"><b>作业</b>' + S.esc(ls.homework) + '</div>' : '') +
+          '<div class="lesson__quick">' +
+            (ls.intro ? '<p class="lesson__intro">' + S.esc(ls.intro) + '</p>' : '') +
+            '<div class="lesson__cols">' +
+              '<div class="lesson__block"><h5>本节要点</h5><ul class="lesson__points">' +
+                (ls.points || []).map(function (p) { return '<li>' + S.esc(p) + '</li>'; }).join('') +
+              '</ul></div>' +
+              '<div class="lesson__block"><h5>讲师提醒</h5>' +
+                (ls.pitfall ? '<div class="pitfall" style="margin-top:0"><b>常见坑</b>　' + S.esc(ls.pitfall) + '</div>' : '') +
+                (ls.homework ? '<div class="homework"><b>作业</b>' + S.esc(ls.homework) + '</div>' : '') +
+              '</div>' +
+            '</div>' +
+            (ls.code ? '<div class="lesson__code-wrap">' + S.codeBlock(ls.code) + '</div>' : '') +
+            '<div class="lesson__foot">' +
+              (ls.ref ? '<a class="ref-link" href="' + ls.ref.url + '" target="_blank" rel="noopener">官方参考 ↗ ' + S.esc(ls.ref.label) + '</a>' : '') +
+              '<button class="done-btn" type="button" data-done="' + key + '">标记完成</button>' +
             '</div>' +
           '</div>' +
-          (ls.code ? '<div class="lesson__code-wrap">' + S.codeBlock(ls.code) + '</div>' : '') +
-          '<div class="lesson__foot">' +
-            (ls.ref ? '<a class="ref-link" href="' + ls.ref.url + '" target="_blank" rel="noopener">官方参考 ↗ ' + S.esc(ls.ref.label) + '</a>' : '') +
-            '<button class="done-btn" type="button" data-done="' + key + '">标记完成</button>' +
-          '</div>' +
+          '<div class="lec-slot" data-slot="' + key + '" data-si="' + si + '" data-li="' + li + '"></div>' +
         '</div>' +
       '</details>';
     });
@@ -155,14 +158,18 @@
   if (lang.projects && lang.projects.length) {
     projHtml = '<section class="detail-sec" id="projects">' +
       '<div class="detail-sec__head"><h2>项目阶梯</h2><span>SHIP SOMETHING</span></div>' +
-      '<div class="proj-list">' + lang.projects.map(function (p) {
-        return '<div class="proj-row">' +
-          '<span class="proj-row__lvl">' + S.esc(p.level) + '</span>' +
-          '<div><div class="proj-row__title">' + S.esc(p.title) + '</div>' +
-          '<div class="proj-row__desc" style="margin-top:4px">' + S.esc(p.desc) + '</div></div>' +
-          '<span class="proj-row__week">' + S.esc(p.weeks) + '</span>' +
-          '<span class="proj-row__stack">' + S.esc(p.stack) + '</span>' +
-        '</div>';
+      '<div class="proj-list">' + lang.projects.map(function (p, pi) {
+        return '<details class="proj-item" data-proj="' + pi + '">' +
+          '<summary class="proj-row">' +
+            '<span class="proj-row__lvl">' + S.esc(p.level) + '</span>' +
+            '<div><div class="proj-row__title">' + S.esc(p.title) + '</div>' +
+            '<div class="proj-row__desc" style="margin-top:4px">' + S.esc(p.desc) + '</div></div>' +
+            '<span class="proj-row__week">' + S.esc(p.weeks) + '</span>' +
+            '<span class="proj-row__stack">' + S.esc(p.stack) + '</span>' +
+            '<span class="proj-item__hint">展开手册</span>' +
+          '</summary>' +
+          '<div class="proj-slot"></div>' +
+        '</details>';
       }).join('') + '</div></section>';
   }
 
@@ -216,7 +223,58 @@
 
   document.getElementById('detail').innerHTML = noteHtml + coreNote + curHtml + extHtml + projHtml + resHtml + relHtml + pager;
 
+  /* ---------- 讲义懒加载 ---------- */
+  function fillLecture(d) {
+    if (!S.depthLesson) return;
+    var slot = d && d.querySelector('.lec-slot');
+    if (!slot || slot.getAttribute('data-filled')) return;
+    var si = +slot.getAttribute('data-si'), li = +slot.getAttribute('data-li');
+    var st = lang.curriculum[si];
+    if (!st || !st.lessons[li]) return;
+    slot.setAttribute('data-filled', '1');
+    slot.innerHTML = S.depthLesson(st.lessons[li], lang, si, li, lang.curriculum);
+  }
+
+  function openLesson(key) {
+    var d = document.querySelector('.lesson[data-key="' + key + '"]');
+    if (!d) return;
+    Array.prototype.forEach.call(document.querySelectorAll('.lesson[open]'), function (x) {
+      if (x !== d) x.open = false;
+    });
+    d.open = true;
+    fillLecture(d);
+    d.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
   document.addEventListener('click', function (e) {
+    var goto = e.target.closest('[data-goto]');
+    if (goto) { openLesson(goto.getAttribute('data-goto')); return; }
+
+    var nd = e.target.closest('[data-next-done]');
+    if (nd) {
+      var cur = nd.closest('.lesson');
+      if (cur && !S.progress.isDone(lang.id, cur.getAttribute('data-key'))) {
+        S.progress.toggle(lang.id, cur.getAttribute('data-key'));
+      }
+      updateProgress();
+      var nx = nd.getAttribute('data-next-done');
+      if (nx) { openLesson(nx); S.toast('已标记完成，进入下一章'); }
+      return;
+    }
+
+    var sum = e.target.closest('.lesson > summary');
+    if (sum) { fillLecture(sum.parentElement); return; }
+
+    var ps = e.target.closest('.proj-item > summary');
+    if (ps) {
+      var pd = ps.parentElement, slot = pd.querySelector('.proj-slot');
+      if (slot && !slot.getAttribute('data-filled') && S.projectGuide) {
+        slot.setAttribute('data-filled', '1');
+        slot.innerHTML = S.projectGuide(lang.projects[+pd.getAttribute('data-proj')], lang);
+      }
+      return;
+    }
+
     var b = e.target.closest('[data-done]');
     if (!b) return;
     var key = b.getAttribute('data-done');
@@ -225,5 +283,7 @@
     S.toast(nowDone ? '已标记完成' : '已取消完成');
   });
 
+  // 默认展开的第一章直接填好，避免用户点开才看到空白
+  Array.prototype.forEach.call(document.querySelectorAll('.lesson[open]'), fillLecture);
   updateProgress();
 })();
