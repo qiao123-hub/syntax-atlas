@@ -153,7 +153,7 @@
       '<div class="code__bar"><span>' + esc(label) + '</span>' +
       '<span class="code__acts">' +
         (term
-          ? '<span class="code__tag">终端命令 · 复制到本机执行</span>'
+          ? '<span class="code__tag">复制到本机执行</span>'
           : '<button class="code__run" type="button" data-run>▶ 运行</button>') +
         '<button class="code__copy" type="button" data-copy>复制</button>' +
       '</span></div>' +
