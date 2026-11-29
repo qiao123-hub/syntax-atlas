@@ -83,8 +83,17 @@ python3 -m http.server 8080
 
 ## 部署
 
-静态托管即可：GitHub Pages、Cloudflare Pages、Vercel、Railway（Static Site）、Nginx。
-无需 Node 运行时，也没有环境变量。
+线上地址：<https://qiao123-hub.github.io/syntax-atlas/>
+
+仓库 `qiao123-hub/syntax-atlas` 的 `main` 分支每次推送，都会由 `.github/workflows/deploy.yml` 自动发布到 GitHub Pages，不需要构建步骤，也没有环境变量。
+
+手动重新部署：
+
+```bash
+GH_TOKEN=ghp_xxx bash scripts/deploy.sh syntax-atlas qiao123-hub
+```
+
+也可以换成 Cloudflare Pages、Vercel、Railway（Static Site）、Nginx 直接托管。
 
 ## 内容说明
 
