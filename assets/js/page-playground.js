@@ -40,7 +40,7 @@
       if (l && l.version) hint.textContent += ' · ' + l.version;
     }
 
-    sel.value = localStorage.getItem('syntax.pg.last') || 'javascript';
+    try { sel.value = localStorage.getItem('syntax.pg.last') || 'javascript'; } catch (e) { sel.value = 'javascript'; }
     if (!sel.value) sel.value = 'javascript';
     sel.addEventListener('change', function () {
       try { localStorage.setItem('syntax.pg.last', sel.value); } catch (e) {}

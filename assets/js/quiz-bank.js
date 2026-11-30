@@ -74,6 +74,9 @@
       if (seen[k]) return;
       seen[k] = 1; clean.push(w);
     });
+    // 关键：干扰项确定性打乱后只取 3 个，保证每题 4 个选项。
+    // 曾因未截断把整个素材池塞进选项（最多 45 个），导致无法作答、快捷键失效。
+    clean = shuffle(clean, (hash(stem) ^ 0x9e3779b9) >>> 0).slice(0, 3);
     while (clean.length < 3) {
       var fb = '其他选项 ' + (clean.length + 1);
       if (seen[fb]) fb += '·';

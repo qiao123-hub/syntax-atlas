@@ -37,7 +37,8 @@
       return '<option value="' + l.id + '">' + l.name + (l.cn ? ' · ' + l.cn : '') + '（' + n + ' 题）</option>';
     }).join('');
     sel.innerHTML = opts;
-    var saved = localStorage.getItem('syntax.quiz.last') || 'python';
+    var saved = 'python';
+    try { saved = localStorage.getItem('syntax.quiz.last') || 'python'; } catch (e) {}
     sel.value = BANK[saved] ? saved : 'python';
     state.lang = sel.value;
   }
