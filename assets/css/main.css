@@ -1032,6 +1032,12 @@ section { position: relative; }
 .code__out iframe { display: block; }
 .run-note { color: #d8d3c5; font-family: var(--mono); font-size: 11.5px; line-height: 1.9; }
 .run-note a { color: #e08b64; border-bottom: 1px solid rgba(224,139,100,.4); }
+.run-note--fault { color: #d8c9a8; }
+.run-note--fault b { color: #f0d9a8; font-weight: 600; }
+.run-note__raw { margin-top: 6px; color: #8e8879; }
+.run-note__raw summary { cursor: pointer; color: #b4ad9c; }
+.run-note__raw summary:hover { color: #e08b64; }
+.run-note__raw > code { display: block; margin-top: 4px; max-height: 140px; overflow: auto; white-space: pre-wrap; word-break: break-word; font: inherit; color: #8e8879; }
 
 /* ================= AI 助教 ================= */
 .ai-fab {

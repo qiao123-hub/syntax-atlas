@@ -306,7 +306,14 @@
     // 2) 竞速：多个服务同时发，取最先成功者
     var run = candidate(runnable, langId, m);
     if (!run) return Promise.resolve({ unsupported: true, hint: '该语言暂不支持在线运行。', link: '' });
-    return run.then(function (res) { cacheSet(key, res); return res; });
+    /* 服务级故障（编译服务 5xx / 超时 / 容器启动失败 / 编译组件加载失败）不以裸英文 Error
+       reject 给展示层，而是标记成结构化结果，交由 runner.js 给出友好中文提示。
+       故障结果刻意不写入缓存——服务恢复后点「运行」重试即可成功。 */
+    return run.then(function (res) { cacheSet(key, res); return res; })
+              .catch(function (e) {
+                return { serviceFault: true, langId: langId,
+                         raw: (e && e.message) ? e.message : String(e) };
+              });
   }
 
   window.SYNTAX_COMPILE = { compile: compile, map: MAP, wrapSnippet: wrapSnippet, stripJvmWarnings: stripJvmWarnings, clearCache: function () { memCache = {}; try { localStorage.removeItem(CACHE_KEY); } catch (e) {} } };

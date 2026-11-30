@@ -109,6 +109,18 @@
         (res.link ? '<br><a href="' + esc(res.link) + '" target="_blank" rel="noopener">打开官方运行环境 ↗</a>' : '') + '</div>';
       return;
     }
+    if (res && res.serviceFault) {
+      var raw = String(res.raw || '');
+      var net = /Failed to fetch|NetworkError|ERR_CERT|ERR_CONNECTION|Load failed|编译服务返回 5/i.test(raw);
+      var title = net ? '⚠ 无法连接编译服务' : '⚠ 该语言的在线运行服务暂时不可用';
+      var body = net
+        ? '看起来是网络或代理证书的问题，并非代码写错。请检查网络后重试；在校园 / 公司代理环境下，需要让浏览器信任代理根证书。'
+        : '这不是你的代码写错，而是远程编译服务当前故障或正在维护。可以稍后点「运行」重试（通常几分钟内恢复），或把代码复制到本地开发环境执行。';
+      var tip = '<div class="run-note run-note--fault"><b>' + esc(title) + '</b><br>' + esc(body) +
+        '<details class="run-note__raw"><summary>技术信息（可折叠）</summary><code>' + esc(raw) + '</code></details></div>';
+      out.innerHTML = tip;
+      return;
+    }
     var parts = [];
     if (res.note) parts.push('// ' + res.note);
     if (res.out) parts.push(res.out);
