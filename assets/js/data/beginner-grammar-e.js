@@ -37,7 +37,7 @@
       ['{ }', '函数体。']
     ],
     comment: '// 单行注释\n/* 多行注释 */\n/// 文档注释，dart doc 会生成文档\nvoid main() {}',
-    output: 'print("你好，世界");\nprint(42);\nprint("年龄：$18");\nprint(3.14159.toStringAsFixed(2));',
+    output: 'print("你好，世界");\nprint(42);\nprint("年龄：${18}");\nprint(3.14159.toStringAsFixed(2));',
     var: 'var name = "小明";\nfinal age = 18;      // 运行时常量\nconst pi = 3.14;     // 编译时常量\nString city = "北京";  // 显式类型\nprint("$name $age $city");',
     varT: [
       ['var', '类型由初值推断，但推断后不能改类型。'],
@@ -78,7 +78,7 @@
     iter: 'var scores = [90, 85, 78, 95];\nprint(scores.reduce((a, b) => a + b) / scores.length);\nvar passed = scores.where((s) => s >= 80).toList();\nprint(passed);',
     str: 'var name = "小明";\nvar greeting = "你好，$name！";\nprint(greeting.length);\nprint(greeting.toUpperCase());',
     slice: 'var s = "Dart编程";\nprint(s[0]);\nprint(s.substring(0, 4));\nprint(s.substring(4));\nprint(s.split("").reversed.join());',
-    format: 'print("${3.14159.toStringAsFixed(2)}");\nprint("年龄：$18");',
+    format: 'print("${3.14159.toStringAsFixed(2)}");\nprint("年龄：${18}");',
     split: 'var line = "苹果,香蕉,橘子";\nvar items = line.split(",");\nprint(items);\nprint(items.join("-"));',
     io: 'import "dart:io";\n\nvoid main() {\n  stdout.write("请输入名字：");\n  var name = stdin.readLineSync() ?? "";\n  print("你好，$name");\n}',
     read: 'import "dart:io";\n\nvar f = File("notes.txt");\nprint(f.readAsStringSync());\n\nfor (var line in f.readAsLinesSync()) {\n  print(line);\n}',
