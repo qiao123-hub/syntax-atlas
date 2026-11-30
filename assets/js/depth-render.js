@@ -129,6 +129,8 @@
     var f = fams[0], g = fams[1] || fams[0];
     var deep = (window.DEPTH_DEEP || {})[f.id] || null;
     var deepG = (window.DEPTH_DEEP || {})[g.id] || null;
+    var BOOST = window.DEPTH_BOOST || {};
+    var bf = BOOST[f.id] || null, bg = BOOST[g.id] || null;
     var points = (ls.points || []).slice();
     var rules = f.rules.map(function (r) { return { h: r[0], d: r[1] }; });
     if (deep && deep.rules) {
@@ -150,6 +152,17 @@
 
     html += '<div class="lec__why"><span class="lec__why-tag">为什么必须学</span><p>' + esc(f.why) + '</p></div>';
 
+    /* 生活类比：把抽象机制映射到熟悉场景，让零基础读者先建立直觉 */
+    if (bf && bf.analogy) {
+      html += '<div class="lec__sec lec__analogy"><h6><span>00</span> 先打个比方，建立直觉</h6>' +
+        '<p class="lec__p">术语看着陌生，但它讲的事你其实早就懂。先用一个生活里的例子把它对上号，后面再看正式定义就轻松了——这也是很多人"第一次就看懂"的关键。</p>' +
+        '<blockquote class="lec__quote">' + esc(bf.analogy) + '</blockquote>' +
+        (bg && bg.analogy && bg.id !== f.id
+          ? '<p class="lec__p">换个角度再打一个比方，两面照着看，理解会更牢：</p><blockquote class="lec__quote">' + esc(bg.analogy) + '</blockquote>'
+          : '') +
+        '<p class="lec__p">类比帮你入门，但类比不是定义。下面开始讲准确机制——凡是类比解释不了的边界，都以正式规则为准。</p></div>';
+    }
+
     html += '<div class="lec__sec"><h6><span>01</span> 先把机制拆开</h6>' +
       '<p class="lec__p">不要急着记结论。下面每一条都回答一个具体问题：它是什么、为什么这样设计、不遵守会怎样。读完这一节，你应该能合上页面自己复述一遍。</p>' +
       '<ol class="lec__rules">' + rules.map(function (r, i) {
@@ -168,6 +181,21 @@
         }).join('') + '</ol>' : '') + '</div>';
 
     html += codeWalk(ls, lang, f);
+
+    /* 分步上手路线：把"看懂"拆成可操作的动作，每一步都能自己检查 */
+    if (bf && bf.steps && bf.steps.length) {
+      html += '<div class="lec__sec lec__steps"><h6><span>03</span> 分步上手：从看懂到写对</h6>' +
+        '<p class="lec__p">懂了原理之后，真正卡住人的往往是"下一步该干什么"。下面这条路把本节拆成几个动作，照着走一遍，比反复读十遍管用。走一步就停下来确认一次，别急着往下冲。</p>' +
+        '<ol class="lec__rules lec__steps-list">' + bf.steps.map(function (st, i) {
+          return '<li><b>第 ' + (i + 1) + ' 步</b><p>' + esc(st) + '</p></li>';
+        }).join('') + '</ol>' +
+        (bg && bg.steps && bg.steps.length && bg.id !== f.id
+          ? '<p class="lec__p">再给你一套来自另一条技术线的做法，思路相通但落点不同，可以对照着挑一种适合你的：</p>' +
+            '<ol class="lec__rules lec__steps-list">' + bg.steps.map(function (st, i) {
+              return '<li><b>另解 ' + (i + 1) + '</b><p>' + esc(st) + '</p></li>';
+            }).join('') + '</ol>'
+          : '') + '</div>';
+    }
 
     if (!ls.code || !ls.code.src) {
       html += '<div class="lec__sec"><h6><span>03</span> 没有现成代码时，就按这条路径走一遍</h6>' +
@@ -204,6 +232,33 @@
         return '<li><b>' + esc(w[0]) + '</b><p><span class="lec__cause">为什么错：</span>' + esc(w[1]) + '</p>' +
           '<p><span class="lec__fix">正解：</span>' + esc(w[2]) + '</p></li>';
       }).join('') + '</ol>' : '') + '</div>';
+
+    /* 易混辨析：把"看起来一样、其实不同"的说法逐条拆开 */
+    if (bf && bf.confuse && bf.confuse.length) {
+      html += '<div class="lec__sec lec__confuse"><h6><span>' + String(sec++).padStart(2, '0') + '</span> 容易混的说法，一次分清</h6>' +
+        '<p class="lec__p">下面每一组，前半句都是初学者常挂在嘴边、听起来还挺有道理的话。它们错在把两件不同的事当成一件。先自己想一想错在哪，再展开对照——这一步能帮你避开很多"以为懂了其实没懂"的坑。</p>' +
+        bf.confuse.map(function (c, i) {
+          return '<details class="lec-q"><summary>辨析 ' + (i + 1) + ' · ' + esc(c[0]) + '</summary>' +
+            '<div class="lec-q__a"><b>拆开看</b><p>' + esc(c[1]) + '</p></div></details>';
+        }).join('') +
+        (bg && bg.confuse && bg.confuse.length && bg.id !== f.id
+          ? '<p class="lec__p">另一条技术线上也有几组类似的易混说法，一并列出，防止你在不同语境里又混起来：</p>' +
+            bg.confuse.map(function (c, i) {
+              return '<details class="lec-q"><summary>引申 ' + (i + 1) + ' · ' + esc(c[0]) + '</summary>' +
+                '<div class="lec-q__a"><b>拆开看</b><p>' + esc(c[1]) + '</p></div></details>';
+            }).join('')
+          : '') + '</div>';
+    }
+
+    /* 层层追问：三个递进问题逼出边界与根因 */
+    if (bf && bf.deepen && bf.deepen.length) {
+      html += '<div class="lec__sec lec__deepen"><h6><span>' + String(sec++).padStart(2, '0') + '</span> 三个问题，追到根上</h6>' +
+        '<p class="lec__p">能答出"是什么"只是第一层。下面三个问题一层比一层深，逼你说清"为什么"和"什么条件下不成立"。把它们讲给一个没学过的人听，讲不通的地方就是你还没真正弄懂的地方。</p>' +
+        bf.deepen.map(function (q, i) {
+          return '<details class="lec-q"><summary>深问 ' + (i + 1) + ' · ' + esc(q[0]) + '</summary>' +
+            '<div class="lec-q__a"><b>答</b><p>' + esc(q[1]) + '</p></div></details>';
+        }).join('') + '</div>';
+    }
 
     html += '<div class="lec__sec"><h6><span>' + String(sec++).padStart(2, '0') + '</span> 边界清单与自检表：写完后逐条核对</h6>' +
       '<p class="lec__p">先看边界——它们决定代码在各种极端输入下还成立不成立：</p>' +
@@ -275,6 +330,22 @@
           }).join('') + '</ol>' : '') +
         '<p class="lec__p">读完这一节，合上书自问一次：如果换一种语言、换一个框架，这几种说法还能不能对上？能对上，说明你掌握的是机制；对不上，说明刚才记的只是某门语言的写法。把这个疑问带到下一章，边读边验证。</p></div>';
     }
+
+    /* 一页速览：把本章核心结论浓缩成可核对的清单，便于合上书复习 */
+    (function () {
+      var title = String(ls.title || '').split('：')[0];
+      var summaryRules = rules.slice(0, 4).map(function (r) { return r.h; });
+      var summaryWrong = (deep && deep.wrong ? deep.wrong : []).slice(0, 3).map(function (w) { return w[0]; });
+      var summaryEdges = f.edges.slice(0, 3);
+      html += '<div class="lec__sec lec__recap"><h6><span>' + String(sec++).padStart(2, '0') + '</span> 一页速览：合上书也能复述</h6>' +
+        '<p class="lec__p">读到这里信息量已经很大。这一节把「' + esc(title) + '」浓缩成一张可核对的清单：三天后回来，先只看这里，能逐条讲清楚就说明真掌握了，讲不清的再翻回对应小节。复习不是重读，是用最短的线索把整章重建出来。</p>' +
+        '<div class="lec__recap-grid">' +
+          '<div class="lec__recap-col"><b>必须记住的机制</b><ul>' + summaryRules.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' +
+          (summaryWrong.length ? '<div class="lec__recap-col"><b>最该避开的坑</b><ul>' + summaryWrong.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' : '') +
+          '<div class="lec__recap-col"><b>动手前的边界检查</b><ul>' + summaryEdges.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' +
+        '</div>' +
+        '<p class="lec__p">最后的检验标准只有一条：你能不能用' + esc(lang.name) + ' 独立写出一个用到「' + esc(title) + '」的最小例子，并说清每一行为什么这么写。写不出来没关系，回到上面的「分步上手」一节，照着再走一遍。能写出来，这一章就真正属于你了。</p></div>';
+    })();
 
     html += nav(si, li, lang, prev, next);
 

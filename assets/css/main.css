@@ -1445,6 +1445,21 @@ section { position: relative; }
 .lec-q__a b { font-family: var(--mono); font-size: 9px; letter-spacing: .12em; color: var(--pine); }
 .lec-q__a p { margin: 6px 0 0; font-size: 12.5px; line-height: 1.9; color: var(--ink-2); }
 
+/* 讲义增强小节：生活类比 / 分步上手 / 易混辨析 / 层层追问 / 一页速览 */
+.lec__quote { margin: 14px 0; padding: 16px 20px; background: var(--paper-2); border-left: 3px solid var(--pine); font-family: var(--serif); font-size: 14.5px; line-height: 2; color: var(--ink); }
+.lec__steps-list { counter-reset: none; }
+.lec__steps-list li { padding-left: 40px; }
+.lec__confuse .lec-q, .lec__deepen .lec-q { border-top: 1px dashed var(--rule); }
+.lec__recap-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin: 16px 0; }
+.lec__recap-col { background: var(--paper-2); padding: 14px 16px; border-top: 2px solid var(--accent); }
+.lec__recap-col b { font-family: var(--mono); font-size: 10px; letter-spacing: .1em; color: var(--accent); }
+.lec__recap-col ul { margin: 10px 0 0; padding-left: 18px; }
+.lec__recap-col li { font-size: 12.5px; line-height: 1.8; color: var(--ink-2); padding: 3px 0; }
+@media (max-width: 760px) {
+  .lec__quote { padding: 12px 14px; font-size: 13.5px; }
+  .lec__recap-grid { grid-template-columns: 1fr; gap: 10px; }
+}
+
 .lec-nav { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: stretch; padding: 24px 0 6px; }
 .lec-nav__phantom { display: block; }
 .lec-nav__btn {
