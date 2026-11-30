@@ -153,23 +153,65 @@
     });
   }
 
+  /* ---- 提速：结果缓存 + 双服务竞速 ---- */
+  var CACHE_KEY = 'syntax.compile.cache.v1';
+  var memCache = {};
+  try { memCache = JSON.parse(localStorage.getItem(CACHE_KEY) || '{}') || {}; } catch (e) { memCache = {}; }
+  var CACHE_MAX = 80;
+  function cacheGet(key) { return Object.prototype.hasOwnProperty.call(memCache, key) ? memCache[key] : null; }
+  function cacheSet(key, val) {
+    memCache[key] = val;
+    var keys = Object.keys(memCache);
+    if (keys.length > CACHE_MAX) delete memCache[keys[0]];
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify(memCache)); } catch (e) {}
+  }
+  /* 谁先成功返回就用谁；失败的 Promise 被吞掉，避免竞速时 unhandled rejection */
+  function raceResolved(promises) {
+    return new Promise(function (resolve, reject) {
+      var left = promises.length, lastErr = null, settled = false;
+      if (!left) return reject(new Error('没有可用的编译服务'));
+      promises.forEach(function (p) {
+        p.then(function (r) { if (!settled) { settled = true; resolve(r); } })
+         .catch(function (e) { lastErr = e; if (--left === 0 && !settled) reject(lastErr); });
+      });
+    });
+  }
+  function candidate(code, langId, m) {
+    var list = [];
+    if (m.p === 'wb') {
+      list.push(wb(code, m.c, m.note));
+      if (m.fb) list.push(j0(code, m.fb, m.note));       // 双通道：Wandbox 慢时 Judge0 兜底
+    } else if (m.p === 'j0') {
+      list.push(j0(code, m.id, m.note));
+    } else if (m.p === 'solc') {
+      list.push(solcRun(code));
+    }
+    if (!list.length) return null;
+    return raceResolved(list).catch(function (e) {
+      // 仅有 wb 且是「繁忙/临时不可用」时，延时重试一次
+      if (m.p === 'wb' && !m.fb && /Resource temporarily unavailable|No such file|超时|繁忙/.test(e.message || '')) {
+        return new Promise(function (r) { setTimeout(r, 1200); }).then(function () { return wb(code, m.c, m.note); });
+      }
+      throw e;
+    });
+  }
+
   function compile(code, langId) {
     var m = MAP[langId];
     if (!m) return Promise.resolve({ unsupported: true, hint: '该语言尚未接入编译服务。', link: '' });
-    if (m.p === 'wb') {
-      return wb(code, m.c, m.note).catch(function (e) {
-        if (m.fb) return j0(code, m.fb, m.note).catch(function () { throw e; });
-        if (/Resource temporarily unavailable|No such file|超时|繁忙/.test(e.message || '')) {
-          return new Promise(function (r) { setTimeout(r, 1500); }).then(function () { return wb(code, m.c, m.note); });
-        }
-        throw e;
-      });
-    }
-    if (m.p === 'j0') return j0(code, m.id, m.note);
-    if (m.p === 'solc') return solcRun(code);
     if (m.p === 'none') return Promise.resolve({ unsupported: true, hint: m.hint, link: m.link });
-    return Promise.resolve({ unsupported: true, hint: '该语言在浏览器内运行。', link: '' });
+    if (m.p === 'local') return Promise.resolve({ unsupported: true, hint: '该语言在浏览器内运行。', link: '' });
+
+    // 1) 缓存命中：相同代码+语言直接返回，零延迟
+    var key = langId + '\u0001' + code;
+    var hit = cacheGet(key);
+    if (hit) { hit.cached = true; return Promise.resolve(hit); }
+
+    // 2) 竞速：多个服务同时发，取最先成功者
+    var run = candidate(code, langId, m);
+    if (!run) return Promise.resolve({ unsupported: true, hint: '该语言暂不支持在线运行。', link: '' });
+    return run.then(function (res) { cacheSet(key, res); return res; });
   }
 
-  window.SYNTAX_COMPILE = { compile: compile, map: MAP };
+  window.SYNTAX_COMPILE = { compile: compile, map: MAP, clearCache: function () { memCache = {}; try { localStorage.removeItem(CACHE_KEY); } catch (e) {} } };
 })();

@@ -211,13 +211,18 @@
 
     function exec() {
       var lang = sel.value;
+      var t0 = (window.performance && performance.now) ? performance.now() : Date.now();
       out.innerHTML = '<span class="pg-out__hint">运行中…</span>';
-      status.textContent = '';
+      status.textContent = '正在连接编译服务…';
       run(ta.value, lang).then(function (res) {
         renderResult(res, out);
-        status.textContent = '已运行 · ' + new Date().toLocaleTimeString('zh-CN', { hour12: false });
+        var t1 = (window.performance && performance.now) ? performance.now() : Date.now();
+        var ms = Math.round(t1 - t0);
+        var tag = res.cached ? '缓存命中 · ' : (ms < 1500 ? '极速 · ' : '');
+        status.textContent = tag + '耗时 ' + ms + ' ms · ' + new Date().toLocaleTimeString('zh-CN', { hour12: false });
       }).catch(function (err) {
         out.textContent = errText(err);
+        status.textContent = '运行失败';
       });
     }
 
