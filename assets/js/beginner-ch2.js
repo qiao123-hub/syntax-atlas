@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var H = window.SYNTAX.beginnerHelpers;
-  var esc = H.esc, para = H.para, sec = H.sec, code = H.code, tokenTable = H.tokenTable;
+  var esc = H.esc, para = H.para, sec = H.sec, code = H.code, tokenTable = H.tokenTable, pickSample = H.pickSample;
   var expList = H.expList, errList = H.errList, practice = H.practice, summary = H.summary;
 
   function ch2(p, lang) {
@@ -59,7 +59,7 @@
       '<div><code>\\"</code><span>双引号。当字符串本身用双引号包住时，里面的双引号要转义。</span></div>' +
       '</div>' +
       para('举个实际例子：你想打印两行字，如果直接写 ' + esc('print("第一行 第二行")') + '，它们会挤在一行。要分行，就得在中间插入 \\n：') +
-      code((p.output && p.output.escDemo) || 'print("第一行\\n第二行")', lang.id) +
+      code(pickSample('esc', lang), lang.id) +
       para('运行后你会看到两行。这就是 \\n 的作用：它不是一个可见的字符，而是一个「指令」，告诉终端「这里要换行」。') +
       para('转义字符容易出错的地方在于：它只在字符串内部生效。你在代码里看到的是两个字符（反斜杠和 n），但计算机会把它们理解成一个「换行」指令。所以数长度的时候要注意，\\n 算一个字符，不是两个。'));
 
@@ -82,7 +82,7 @@
 
     h += sec('07', '完整例子：打印一张个人名片',
       para('把这一章学的东西串起来，写一个真正能用的小程序：在屏幕上打印一张格式整齐的个人名片。') +
-      code((p.output && p.output.card) || 'print("=" * 30)\nprint("姓名：小明")\nprint("职业：程序员")\nprint("邮箱：xiaoming@example.com")\nprint("=" * 30)', lang.id) +
+      code(pickSample('card', lang), lang.id) +
       para('逐行解释：') +
       expList([
         ['第一行和最后一行', '打印一排等号，用作分隔线。' + esc((p.output && p.output.repeatNote) || '字符串乘以数字，会把它重复若干次。') + ' 这样比手敲三十个等号更省事，也更不容易数错。'],

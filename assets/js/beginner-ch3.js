@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var H = window.SYNTAX.beginnerHelpers;
-  var esc = H.esc, para = H.para, sec = H.sec, code = H.code, tokenTable = H.tokenTable;
+  var esc = H.esc, para = H.para, sec = H.sec, code = H.code, tokenTable = H.tokenTable, pickSample = H.pickSample;
   var expList = H.expList, errList = H.errList, practice = H.practice, summary = H.summary;
 
   function ch3(p, lang) {
@@ -86,7 +86,7 @@
 
     h += sec('06', '完整例子：购物车结算',
       para('把变量、类型、运算串起来，写一个真实的小程序：计算购物车里几件商品的总价。') +
-      code((p.vartype && p.vartype.cart) || 'price = 19.9\ncount = 3\ntotal = price * count\nprint("单价：", price)\nprint("数量：", count)\nprint("总价：", total)', lang.id) +
+      code(pickSample('cart', lang), lang.id) +
       para('逐行解释这个程序在做什么：') +
       expList([
         ['price = 19.9', '把单价存进变量 price，类型是小数（float）。'],

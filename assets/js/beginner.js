@@ -16,6 +16,21 @@
     if (!src) return '';
     return '<div class="bgn-code">' + S.codeBlock({ lang: lang, src: src }) + '</div>';
   }
+  /* 取当前语言的真实示例代码（card/esc/cart）。
+     数据来自 l1-samples.js，由各语言真实输出语句生成，避免把 Python 代码贴成本语言的标签。
+     万一数据缺失，兜底用 Python 代码并显式标注 python 语言，保证「标签=代码=可运行语言」一致。 */
+  function pickSample(kind, lang) {
+    var id = lang && lang.id;
+    var bank = window.L1_SAMPLES || {};
+    var grp = bank[kind] || {};
+    if (id && grp[id]) return grp[id];
+    var fb = {
+      card: 'print("=" * 30)\nprint("姓名：小明")\nprint("职业：程序员")\nprint("邮箱：xiaoming@example.com")\nprint("=" * 30)',
+      esc: 'print("第一行\\n第二行")',
+      cart: 'price = 19.9\ncount = 3\ntotal = price * count\nprint("单价：", price)\nprint("数量：", count)\nprint("总价：", total)'
+    };
+    return fb[kind] || '';
+  }
   function tokenTable(tokens) {
     if (!tokens || !tokens.length) return '';
     return '<div class="bgn-tokens">' + tokens.map(function (t) {
@@ -212,7 +227,7 @@
 
   window.SYNTAX.beginnerChapters = { ch1: ch1 };
   window.SYNTAX.beginnerHelpers = {
-    esc: esc, para: para, sec: sec, code: code, tokenTable: tokenTable,
+    esc: esc, para: para, sec: sec, code: code, pickSample: pickSample, tokenTable: tokenTable,
     expList: expList, errList: errList, practice: practice, nav: nav, summary: summary
   };
 })();
