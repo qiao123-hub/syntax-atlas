@@ -64,6 +64,77 @@
     return { signal: c.signal, clear: function () { clearTimeout(t); } };
   }
 
+  /* 教学片段自动补运行骨架。
+     讲义里的 output/loop/func 等示例多为「裸语句片段」（如 Kotlin 的 println(...)、
+     Java 的 System.out.println(...)、C 的 printf(...)），本身无法独立编译运行。
+     这里在提交编译前按语言补上最小可运行骨架；若代码已是完整程序（含 main/class/
+     package/#include 等标志）则原样返回，避免重复包装导致语法错误。 */
+  function indentBlock(s, n) {
+    var pad = new Array(n + 1).join(' ');
+    return String(s).split('\n').map(function (l) { return l ? pad + l : l; }).join('\n');
+  }
+  function wrapSnippet(code, langId) {
+    var s = String(code || '');
+    if (!s.trim()) return s;
+    switch (langId) {
+      case 'kotlin':
+        if (/^\s*(fun\s+main\s*\(|class\s|object\s|@file)/m.test(s)) return s;
+        return 'fun main() {\n' + indentBlock(s, 4) + '\n}';
+      case 'java':
+        if (/\b(public\s+)?class\s+\w+/.test(s)) return s;
+        return 'class Main {\n    public static void main(String[] args) {\n' + indentBlock(s, 8) + '\n    }\n}';
+      case 'go':
+        if (/^\s*package\s+\w+/m.test(s)) return s;
+        return 'package main\n\nimport "fmt"\n\nfunc main() {\n' + indentBlock(s, 4) + '\n}';
+      case 'c':
+        if (/#include\s*</.test(s)) return s;
+        return '#include <stdio.h>\n\nint main(void) {\n' + indentBlock(s, 4) + '\n    return 0;\n}';
+      case 'cpp':
+        if (/#include\s*</.test(s)) return s;
+        return '#include <iostream>\n\nint main() {\n' + indentBlock(s, 4) + '\n}';
+      case 'rust':
+        if (/\bfn\s+main\s*\(/.test(s)) return s;
+        return 'fn main() {\n' + indentBlock(s, 4) + '\n}';
+      case 'csharp':
+        if (/\b(class|struct)\s+\w+/.test(s)) return s;
+        return 'using System;\nclass Program {\n    static void Main() {\n' + indentBlock(s, 8) + '\n    }\n}';
+      case 'zig':
+        if (/pub\s+fn\s+main|const\s+std\s*=/.test(s)) return s;
+        return 'const std = @import("std");\npub fn main() !void {\n' + indentBlock(s, 4) + '\n}';
+      case 'objectivec':
+        if (/#import|#include|int\s+main\s*\(/.test(s)) return s;
+        return '#import <Foundation/Foundation.h>\nint main(int argc, const char * argv[]) {\n    @autoreleasepool {\n' + indentBlock(s, 8) + '\n    }\n    return 0;\n}';
+      case 'scala':
+        if (/\b(object|class)\s+\w+/.test(s)) return s;
+        return 'object Main extends App {\n' + indentBlock(s, 4) + '\n}';
+      case 'pascal':
+        if (/^\s*program\s+\w+/im.test(s)) return s;
+        return 'program Main;\nbegin\n' + indentBlock(s, 2) + '\nend.';
+      case 'php':
+        if (/<\?php/.test(s)) return s;
+        return '<?php\n' + s;
+      case 'fortran':
+        if (/^\s*program\s+\w+/im.test(s)) return s;
+        return 'program main\n    implicit none\n' + indentBlock(s, 4) + '\nend program main';
+      case 'prolog':
+        if (/initialization\s*\(/.test(s)) return s;
+        // 片段是多条各自以 . 结尾的查询；包进 main 要去掉句点、用逗号串起来
+        var goals = s.split('\n').map(function (l) { return l.trim().replace(/\.\s*$/, ''); }).filter(Boolean).join(',\n    ');
+        return ':- initialization(main).\n\nmain :-\n    ' + goals + ',\n    halt.';
+      case 'cobol':
+        if (/IDENTIFICATION\s+DIVISION/i.test(s)) return s;
+        return '       IDENTIFICATION DIVISION.\n       PROGRAM-ID. MAIN.\n       PROCEDURE DIVISION.\n' + indentBlock(s, 11) + '\n           STOP RUN.';
+      case 'vbnet':
+        if (/\bModule\s+\w+/i.test(s)) return s;
+        return 'Imports System\n\nModule Program\n    Sub Main()\n' + indentBlock(s, 8) + '\n    End Sub\nEnd Module';
+      case 'erlang':
+        if (/^-module\(/m.test(s)) return s;
+        return '-module(main).\n-export([start/0]).\n\nstart() ->\n' + indentBlock(s, 4) + '.';
+      default:
+        return s;
+    }
+  }
+
   function wb(code, compiler, note) {
     var tk = timeout(55000);
     return fetch(WB, {
@@ -92,6 +163,30 @@
     if (!str) return '';
     try { return decodeURIComponent(escape(atob(str))); } catch (e) { return str; }
   }
+  /* 过滤 JVM（Java/Kotlin/Scala/Groovy）编译输出里的 WARNING 噪声块。
+     Judge0 用 Java 21+ 跑这些语言，编译器自身会打印一串 java.lang.System /
+     sun.misc.Unsafe 的 WARNING，把真正的错误或正常输出淹没。
+     规则：连续的 WARNING: 行、以及紧随其后的说明续行（直到空行或出现源码错误行）一并剔除。 */
+  function stripJvmWarnings(text) {
+    if (!text) return '';
+    var lines = String(text).split('\n');
+    var out = [], skip = false;
+    for (var i = 0; i < lines.length; i++) {
+      var l = lines[i];
+      var t = l.trim();
+      if (/^WARNING:/.test(t)) { skip = true; continue; }
+      if (skip) {
+        // 空行结束一个 warning 块，但保留空行分隔
+        if (t === '') { skip = false; if (out.length && out[out.length - 1] !== '') out.push(''); continue; }
+        // 真正的编译错误行（Main.kt:1:1: error:）结束跳过
+        if (/\berror\s*:/i.test(t) || /:\d+:\d+:/.test(t)) { skip = false; out.push(l); continue; }
+        // 其它续行（JansiLoader / unnamed module 等）继续跳过
+        continue;
+      }
+      out.push(l);
+    }
+    return out.join('\n').replace(/^\n+|\n+$/g, '').trim();
+  }
 
   function j0(code, id, note) {
     var tk = timeout(55000);
@@ -105,11 +200,9 @@
       return r.json();
     }).then(function (j) {
       tk.clear();
-      var comp = unb64(j.compile_output) || '';
-      if (j.status && j.status.id === 3) {
-        comp = comp.split('\n').filter(function (l) { return !/^WARNING:/.test(l.trim()); }).join('\n').trim();
-      }
-      var err = [comp, unb64(j.stderr), unb64(j.message)].filter(Boolean).join('\n').trim();
+      var comp = stripJvmWarnings(unb64(j.compile_output) || '');
+      var stderr = stripJvmWarnings(unb64(j.stderr) || '');
+      var err = [comp, stderr, unb64(j.message)].filter(Boolean).join('\n').trim();
       var out = unb64(j.stdout).trim();
       return { ok: j.status && j.status.id === 3, out: out, err: err, note: note || '' };
     }).catch(function (e) {
@@ -202,16 +295,19 @@
     if (m.p === 'none') return Promise.resolve({ unsupported: true, hint: m.hint, link: m.link });
     if (m.p === 'local') return Promise.resolve({ unsupported: true, hint: '该语言在浏览器内运行。', link: '' });
 
+    // 教学裸片段自动补运行骨架（已是完整程序则不改）
+    var runnable = wrapSnippet(code, langId);
+
     // 1) 缓存命中：相同代码+语言直接返回，零延迟
-    var key = langId + '\u0001' + code;
+    var key = langId + '\u0001' + runnable;
     var hit = cacheGet(key);
     if (hit) { hit.cached = true; return Promise.resolve(hit); }
 
     // 2) 竞速：多个服务同时发，取最先成功者
-    var run = candidate(code, langId, m);
+    var run = candidate(runnable, langId, m);
     if (!run) return Promise.resolve({ unsupported: true, hint: '该语言暂不支持在线运行。', link: '' });
     return run.then(function (res) { cacheSet(key, res); return res; });
   }
 
-  window.SYNTAX_COMPILE = { compile: compile, map: MAP, clearCache: function () { memCache = {}; try { localStorage.removeItem(CACHE_KEY); } catch (e) {} } };
+  window.SYNTAX_COMPILE = { compile: compile, map: MAP, wrapSnippet: wrapSnippet, stripJvmWarnings: stripJvmWarnings, clearCache: function () { memCache = {}; try { localStorage.removeItem(CACHE_KEY); } catch (e) {} } };
 })();
