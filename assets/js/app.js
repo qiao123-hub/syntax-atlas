@@ -182,6 +182,22 @@
     css: 'css', html: 'html'
   };
 
+  /* 在线可运行白名单：只有这些语言的讲义代码块才显示「▶ 运行」按钮。
+     依据是逐语言实测——本地能跑的（JS/HTML/CSS/Solidity）+ 公开编译服务稳定可用的语言。
+     其余语言（编译服务故障、无公开服务、或代码依赖本机环境）一律不显示运行按钮，
+     只保留「复制」与「到本地运行」提示，避免用户点了只看到一串报错。
+     若日后服务恢复，把对应语言 id 加进这个表即可重新出现运行按钮。 */
+  var ONLINE_RUNNABLE = {
+    javascript: 1, js: 1, typescript: 1, htmlcss: 1, html: 1, css: 1, solidity: 1,
+    python: 1, py: 1, java: 1, kotlin: 1, c: 1, cpp: 1, rust: 1, go: 1,
+    csharp: 1, php: 1, ruby: 1, lua: 1, bash: 1, sql: 1, clojure: 1,
+    groovy: 1, pascal: 1, fortran: 1, cobol: 1, objectivec: 1, matlab: 1,
+    perl: 1, julia: 1
+  };
+  function canRunOnline(lang) {
+    return !!ONLINE_RUNNABLE[String(lang || '').toLowerCase()];
+  }
+
   /* 终端命令序列：shell 类语言但依赖本机环境（包管理器、工具链、系统服务、本地文件），
      远程沙箱里没有这些东西，点了运行只会得到 command not found。 */
   function isTerminalSeq(lang, src) {
@@ -235,13 +251,16 @@
     var lang = detectCodeLang(code.lang || 'js', code.src);
     var term = isTerminalSeq(lang, code.src);
     var label = term ? 'TERMINAL' : String(lang).toUpperCase();
-    var runnable = !term;
+    var runnable = !term && canRunOnline(lang);
+    // term：终端命令；非白名单语言：在线服务不可用，统一提示到本地运行
+    var act = term
+      ? '<span class="code__tag">复制到本机执行</span>'
+      : (runnable
+          ? '<button class="code__run" type="button" data-run>▶ 运行</button>'
+          : '<span class="code__tag" title="该语言的在线运行环境暂不可用">在线运行暂不可用</span>');
     return '<div class="code" data-lang="' + esc(lang) + '"' + (term ? ' data-term="1"' : '') + '>' +
       '<div class="code__bar"><span>' + esc(label) + '</span>' +
-      '<span class="code__acts">' +
-        (term
-          ? '<span class="code__tag">复制到本机执行</span>'
-          : '<button class="code__run" type="button" data-run>▶ 运行</button>') +
+      '<span class="code__acts">' + act +
         '<button class="code__copy" type="button" data-copy>复制</button>' +
       '</span></div>' +
       '<pre><code>' + highlight(code.src || '', lang) + '</code></pre>' +
@@ -528,6 +547,7 @@
     totalLessons: totalLessons,
     codeBlock: codeBlock,
     detectCodeLang: detectCodeLang,
+    canRunOnline: canRunOnline,
     highlight: highlight,
     LANGS_LABEL: LANG_LABEL,
     toast: toast,
