@@ -27,11 +27,11 @@
 
     h += sec('01', '没有函数的世界：一段会失控的代码',
       para('先看一个真实场景。你要算三个学生的平均分，不写函数的话，代码是这样的：') +
-      code('a = [90, 85, 78]\nb = [88, 92, 76]\nc = [70, 65, 80]\n\nprint("A 的平均分：", (a[0] + a[1] + a[2]) / 3)\nprint("B 的平均分：", (b[0] + b[1] + b[2]) / 3)\nprint("C 的平均分：", (c[0] + c[1] + c[2]) / 3)', lang.id) +
+      code('a = [90, 85, 78]\nb = [88, 92, 76]\nc = [70, 65, 80]\n\nprint("A 的平均分：", (a[0] + a[1] + a[2]) / 3)\nprint("B 的平均分：", (b[0] + b[1] + b[2]) / 3)\nprint("C 的平均分：", (c[0] + c[1] + c[2]) / 3)', 'python') +
       para('三行几乎一样，只有变量名不同。这已经是「复制粘贴」的味道了。现在需求变一下：' +
         '平均分要保留两位小数。你得改三行。再变一下：要排除低于 60 的分数。你得改三行，而且三处的逻辑必须完全一致，错一处结果就不对。') +
       para('写成函数之后，这些麻烦全消失了：') +
-      code('def average(scores):\n    return sum(scores) / len(scores)\n\nprint("A 的平均分：", round(average([90, 85, 78]), 2))\nprint("B 的平均分：", round(average([88, 92, 76]), 2))\nprint("C 的平均分：", round(average([70, 65, 80]), 2))', lang.id) +
+      code('def average(scores):\n    return sum(scores) / len(scores)\n\nprint("A 的平均分：", round(average([90, 85, 78]), 2))\nprint("B 的平均分：", round(average([88, 92, 76]), 2))\nprint("C 的平均分：", round(average([70, 65, 80]), 2))', 'python') +
       para('现在需求再变，只改 average 这一个函数。三条调用语句一个字都不用动。' +
         '这就是函数的核心价值：把「变化的部分」收进一个地方，「不变的部分」（怎么调用）保持稳定。') +
       para('顺便说一句，这里的 average 其实可以更严谨——它假设列表不为空。如果传进来空列表，len(scores) 是 0，' +
@@ -90,7 +90,7 @@
 
     h += sec('05', '作用域：变量的可见范围',
       para('作用域是一个听起来抽象、但一旦理解就再也不会错的概念。它回答一个问题：这个变量，在哪些地方能被看到？') +
-      code('def calc():\n    temp = 100\n    print("函数内：", temp)\n\ncalc()\nprint("函数外：", temp)   # 这一行会报错', lang.id) +
+      code('def calc():\n    temp = 100\n    print("函数内：", temp)\n\ncalc()\nprint("函数外：", temp)   # 这一行会报错', 'python') +
       para('运行这段代码，你会看到一个错误：NameError: name \'temp\' is not defined。原因是 temp 是「局部变量」，' +
         '它只活在函数执行期间，函数一结束就销毁，外面根本看不到。') +
       para('作用域的规则可以归纳成三条：') +
@@ -123,10 +123,10 @@
       para('这一节是本章最重要的部分。会写函数不难，难的是「知道该在哪里切一刀」。我拿一个真实需求演示整个拆解过程。') +
       para('需求：读一个学生成绩文件，算出每个学生的平均分，找出最高的三个，打印成一张表。') +
       para('不好的写法是一口气写完：') +
-      code('lines = open("scores.txt", encoding="utf-8").read().splitlines()\nresult = []\nfor line in lines:\n    parts = line.split(",")\n    name = parts[0]\n    nums = [int(x) for x in parts[1:]]\n    avg = sum(nums) / len(nums)\n    result.append((name, avg))\nresult.sort(key=lambda x: -x[1])\nfor name, avg in result[:3]:\n    print(name, round(avg, 2))', lang.id) +
+      code('lines = open("scores.txt", encoding="utf-8").read().splitlines()\nresult = []\nfor line in lines:\n    parts = line.split(",")\n    name = parts[0]\n    nums = [int(x) for x in parts[1:]]\n    avg = sum(nums) / len(nums)\n    result.append((name, avg))\nresult.sort(key=lambda x: -x[1])\nfor name, avg in result[:3]:\n    print(name, round(avg, 2))', 'python') +
       para('这段代码能跑，但有几个问题：所有逻辑糊在一起，一行出错你得从头查到尾；没法单独测「解析」是否正确；' +
         '想换个输出格式（比如输出成 JSON）得改这段代码。下面按「一件事一个函数」拆开：') +
-      code('# 第一步：把一行文本变成 (名字, 分数列表)\ndef parse_line(line):\n    parts = line.split(",")\n    name = parts[0]\n    scores = [int(x) for x in parts[1:]]\n    return name, scores\n\n# 第二步：算平均分\ndef average(nums):\n    if not nums:\n        return 0\n    return sum(nums) / len(nums)\n\n# 第三步：读文件，返回 [(名字, 平均分)]\ndef load_scores(path):\n    rows = []\n    with open(path, encoding="utf-8") as f:\n        for line in f:\n            line = line.strip()\n            if not line:\n                continue\n            name, scores = parse_line(line)\n            rows.append((name, average(scores)))\n    return rows\n\n# 第四步：取前 n 名\ndef top_n(rows, n):\n    return sorted(rows, key=lambda r: -r[1])[:n]\n\n# 第五步：打印成表\ndef print_table(rows):\n    print("姓名\\t平均分")\n    for name, avg in rows:\n        print(name + "\\t" + str(round(avg, 2)))\n\n# 主流程：五步串起来，一眼能看懂\nrows = load_scores("scores.txt")\nprint_table(top_n(rows, 3))', lang.id) +
+      code('# 第一步：把一行文本变成 (名字, 分数列表)\ndef parse_line(line):\n    parts = line.split(",")\n    name = parts[0]\n    scores = [int(x) for x in parts[1:]]\n    return name, scores\n\n# 第二步：算平均分\ndef average(nums):\n    if not nums:\n        return 0\n    return sum(nums) / len(nums)\n\n# 第三步：读文件，返回 [(名字, 平均分)]\ndef load_scores(path):\n    rows = []\n    with open(path, encoding="utf-8") as f:\n        for line in f:\n            line = line.strip()\n            if not line:\n                continue\n            name, scores = parse_line(line)\n            rows.append((name, average(scores)))\n    return rows\n\n# 第四步：取前 n 名\ndef top_n(rows, n):\n    return sorted(rows, key=lambda r: -r[1])[:n]\n\n# 第五步：打印成表\ndef print_table(rows):\n    print("姓名\\t平均分")\n    for name, avg in rows:\n        print(name + "\\t" + str(round(avg, 2)))\n\n# 主流程：五步串起来，一眼能看懂\nrows = load_scores("scores.txt")\nprint_table(top_n(rows, 3))', 'python') +
       para('拆完之后有什么变化？主流程只剩两行，读起来就是「读分数 → 打印前三名」。' +
         '每一段都能单独测：给 parse_line 一行 "小明,90,80"，看它返回什么；给 average 一个空列表，看它是不是返回 0。' +
         '想换成 JSON 输出，只加一个 to_json 函数，其它一个字不用改。') +
@@ -142,7 +142,7 @@
       para('有些函数小到「只用一次、不值得起名字」，这时候可以用匿名函数（lambda / 箭头函数）。') +
       code(p.func && p.func.lambdaCode, lang.id) +
       para('lambda x: x * x 的意思是「给我一个 x，我返回 x 乘 x」。它和下面这个 def 完全等价：') +
-      code('def square(x):\n    return x * x', lang.id) +
+      code('def square(x):\n    return x * x', 'python') +
       para('既然等价，为什么还要 lambda？因为它能直接写在「需要函数的地方」，不用先定义再引用。' +
         '上面 sorted(numbers, key=lambda n: -n) 的意思就是「按每个元素的相反数排序」，也就是从大到小。' +
         '如果用 def，你得先写三行定义一个 neg 函数，再传给 sorted，代码反而更长。') +
@@ -154,16 +154,16 @@
 
     h += sec('09', '完整例子：三个能直接跑的函数',
       para('第一个：判断闰年。上一章用 if 写过，现在包成函数，就能反复用。') +
-      code('def is_leap(year):\n    """判断某年是不是闰年。"""\n    return (year % 4 == 0 and year % 100 != 0) or year % 400 == 0\n\nfor y in [1900, 2000, 2023, 2024]:\n    print(y, "是闰年" if is_leap(y) else "不是闰年")', lang.id) +
+      code('def is_leap(year):\n    """判断某年是不是闰年。"""\n    return (year % 4 == 0 and year % 100 != 0) or year % 400 == 0\n\nfor y in [1900, 2000, 2023, 2024]:\n    print(y, "是闰年" if is_leap(y) else "不是闰年")', 'python') +
       para('注意这个函数只有一行 return，没有任何 print。这是「计算型函数」的标准形态：给它输入，它给你答案，不产生副作用。' +
         '这样的函数最容易测试、最容易复用——你可以把它放进任何需要判断闰年的地方，不用担心它会往屏幕上乱打东西。') +
       para('第二个：格式化金额。这是真实项目里天天要用的。') +
-      code('def format_money(cents):\n    """把「分」格式化成「元」，保留两位小数。"""\n    if not isinstance(cents, int):\n        raise TypeError("金额必须是整数分")\n    yuan = cents / 100\n    return f"{yuan:,.2f}"\n\nprint(format_money(123456))   # 1,234.56\nprint(format_money(5))        # 0.05', lang.id) +
+      code('def format_money(cents):\n    """把「分」格式化成「元」，保留两位小数。"""\n    if not isinstance(cents, int):\n        raise TypeError("金额必须是整数分")\n    yuan = cents / 100\n    return f"{yuan:,.2f}"\n\nprint(format_money(123456))   # 1,234.56\nprint(format_money(5))        # 0.05', 'python') +
       para('这个函数做了两件事值得学。第一，它用「分」作参数而不是「元」，因为浮点数不能精确表示小数，金额必须用整数存。' +
         '第二，它在开头做了类型检查，传错类型立刻报错并说明原因，而不是让它算出一个莫名其妙的结果。' +
         '这种「尽早失败、错误信息清楚」的写法，是专业代码和新手代码的重要区别。') +
       para('第三个：带默认参数的日志函数。展示参数设计的实际用法。') +
-      code('def log(msg, level="INFO", show_time=True):\n    prefix = ""\n    if show_time:\n        import datetime\n        prefix = datetime.datetime.now().strftime("[%H:%M:%S] ")\n    print(prefix + "[" + level + "] " + msg)\n\nlog("程序启动")\nlog("文件不存在", level="WARN")\nlog("调试信息", level="DEBUG", show_time=False)', lang.id) +
+      code('def log(msg, level="INFO", show_time=True):\n    prefix = ""\n    if show_time:\n        import datetime\n        prefix = datetime.datetime.now().strftime("[%H:%M:%S] ")\n    print(prefix + "[" + level + "] " + msg)\n\nlog("程序启动")\nlog("文件不存在", level="WARN")\nlog("调试信息", level="DEBUG", show_time=False)', 'python') +
       para('这个函数有三个参数，一个必填、两个有默认值。所以最简单的调用只需要一个参数，需要细调时再传关键字参数。' +
         '这种设计叫「渐进式配置」：常用情况极简，特殊需求也能满足。你以后用任何库，看到的都是这种参数设计。'));
 

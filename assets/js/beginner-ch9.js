@@ -46,7 +46,7 @@
 
     h += sec('02', 'print 的细节：不只是打印一句话',
       para('print 你从第 1 章就在用，但它有几个参数值得专门讲，能解决很多「输出不好看」的问题。') +
-      code('print("a", "b", "c")              # a b c，多个值用空格分隔\nprint("a", "b", sep="-")          # a-b，自定义分隔符\nprint("第一行", end="")            # 不换行\nprint("还是第一行")\nprint()                            # 空行\nprint("值：", 42, sep="")          # 值：42，去掉默认空格', lang.id) +
+      code('print("a", "b", "c")              # a b c，多个值用空格分隔\nprint("a", "b", sep="-")          # a-b，自定义分隔符\nprint("第一行", end="")            # 不换行\nprint("还是第一行")\nprint()                            # 空行\nprint("值：", 42, sep="")          # 值：42，去掉默认空格', 'python') +
       para('三个参数的作用：') +
       expList([
         ['sep', '多个值之间的分隔符，默认是一个空格。改成 "" 就紧贴，改成 "-" 就用横线连。'],
@@ -54,7 +54,7 @@
         ['file', '输出到哪里，默认是屏幕（标准输出）。可以改成文件对象，直接写进文件。']
       ]) +
       para('最常见的用法是「把结果排成一行」。默认 print 每次都换行，所以循环里打印数字会变成一列。加 end=" " 就变成一行：') +
-      code('for i in range(1, 6):\n    print(i, end=" ")\nprint()   # 最后补一个换行，否则下一段输出会接着这行', lang.id) +
+      code('for i in range(1, 6):\n    print(i, end=" ")\nprint()   # 最后补一个换行，否则下一段输出会接着这行', 'python') +
       para('最后的 print() 很容易忘。忘了会怎样？下一段输出会接在同一行后面，看起来像 bug。' +
         '这个细节在做命令行程序时特别明显，养成「用完 end 就补一个空 print」的习惯。') +
       para('还有一点：print 会自动把非字符串转成字符串。所以 print(42) 不用写 print(str(42))。' +
@@ -89,7 +89,7 @@
 
     h += sec('04', '路径：文件到底在哪',
       para('「找不到文件」是新手最常见的错误之一。原因几乎都是「程序的工作目录和你以为的不一样」。') +
-      code('import os\n\nprint("当前工作目录：", os.getcwd())\nprint("这个文件是否存在：", os.path.exists("notes.txt"))\nprint("绝对路径：", os.path.abspath("notes.txt"))\n\n# 拼接路径要用 os.path.join，不要手动加斜杠\npath = os.path.join("data", "2024", "report.txt")\nprint(path)', lang.id) +
+      code('import os\n\nprint("当前工作目录：", os.getcwd())\nprint("这个文件是否存在：", os.path.exists("notes.txt"))\nprint("绝对路径：", os.path.abspath("notes.txt"))\n\n# 拼接路径要用 os.path.join，不要手动加斜杠\npath = os.path.join("data", "2024", "report.txt")\nprint(path)', 'python') +
       para('理解「工作目录」这个概念是关键。程序运行时会有一个「当前目录」，相对路径都是相对于它来解析的。' +
         '你在 D:/project 下运行 python main.py，那工作目录就是 D:/project，写 "notes.txt" 就找 D:/project/notes.txt。' +
         '如果你从别的目录运行，同样的代码就找不到文件了。') +
@@ -105,24 +105,24 @@
 
     h += sec('05', '处理大文件：不要一次读进内存',
       para('如果文件有 1GB，f.read() 会把它全部塞进内存，程序可能直接崩掉。正确做法是「一行一行处理」，内存占用恒定。') +
-      code('# 不好：一次读进内存\n# content = open("huge.log", encoding="utf-8").read()\n\n# 好：逐行处理，内存占用恒定\ntotal = 0\nwith open("huge.log", encoding="utf-8") as f:\n    for line in f:\n        total = total + 1\nprint("总行数：", total)', lang.id) +
+      code('# 不好：一次读进内存\n# content = open("huge.log", encoding="utf-8").read()\n\n# 好：逐行处理，内存占用恒定\ntotal = 0\nwith open("huge.log", encoding="utf-8") as f:\n    for line in f:\n        total = total + 1\nprint("总行数：", total)', 'python') +
       para('为什么逐行遍历不会占满内存？因为 for line in f 是「惰性」的：每次只读一行到内存，处理完就丢掉，再读下一行。' +
         '所以哪怕文件有 10GB，内存占用也只有「一行」那么大。') +
       para('这是编程里一个非常重要的思维方式，叫「流式处理」：不把全部数据装进来，而是像水流一样一点点处理。' +
         '日志分析、数据清洗、大文件转换，全都靠这个思路。') +
       para('一个实际例子：统计一个大日志文件里各状态码出现的次数。') +
-      code('counts = {}\nwith open("access.log", encoding="utf-8") as f:\n    for line in f:\n        line = line.strip()\n        if not line:\n            continue\n        parts = line.split(" ")\n        if len(parts) < 9:\n            continue\n        code = parts[8]\n        counts[code] = counts.get(code, 0) + 1\n\nfor code, n in sorted(counts.items(), key=lambda kv: -kv[1]):\n    print(code, n)', lang.id) +
+      code('counts = {}\nwith open("access.log", encoding="utf-8") as f:\n    for line in f:\n        line = line.strip()\n        if not line:\n            continue\n        parts = line.split(" ")\n        if len(parts) < 9:\n            continue\n        code = parts[8]\n        counts[code] = counts.get(code, 0) + 1\n\nfor code, n in sorted(counts.items(), key=lambda kv: -kv[1]):\n    print(code, n)', 'python') +
       para('这段代码有三个防御性写法值得学：strip 去空白、if not line 跳过空行、if len(parts) < 9 跳过格式不对的行。' +
         '真实日志里一定有脏数据（半行、乱码、空行），不防护就会在某一行突然崩掉。' +
         '「读外部数据时假设它一定有问题」，这是很实用的工程习惯。'));
 
     h += sec('06', 'CSV 与 JSON：两种最常见的文件格式',
       para('真实项目里，你很少自己定义文件格式，基本都用标准的两种：CSV（表格）和 JSON（结构化数据）。') +
-      code('import csv\n\n# 读 CSV\nwith open("scores.csv", encoding="utf-8") as f:\n    reader = csv.reader(f)\n    for row in reader:\n        print(row)      # 每一行是一个列表\n\n# 写成字典形式，第一行当表头\nwith open("scores.csv", encoding="utf-8") as f:\n    for row in csv.DictReader(f):\n        print(row["name"], row["score"])', lang.id) +
+      code('import csv\n\n# 读 CSV\nwith open("scores.csv", encoding="utf-8") as f:\n    reader = csv.reader(f)\n    for row in reader:\n        print(row)      # 每一行是一个列表\n\n# 写成字典形式，第一行当表头\nwith open("scores.csv", encoding="utf-8") as f:\n    for row in csv.DictReader(f):\n        print(row["name"], row["score"])', 'python') +
       para('为什么不要自己用 split(",") 解析 CSV？因为真实 CSV 里有各种特殊情况：字段本身含逗号（要用引号包起来）、' +
         '字段里有换行、有转义的双引号。这些都是 CSV 规范的一部分，自己写解析必然出错。用标准库三行搞定。') +
       para('JSON 更常用，因为它是网络接口的标准格式：') +
-      code('import json\n\ndata = {\n    "name": "小明",\n    "age": 18,\n    "scores": [90, 85, 78],\n    "address": {"city": "北京", "district": "海淀"}\n}\n\n# 写到文件\nwith open("data.json", "w", encoding="utf-8") as f:\n    json.dump(data, f, ensure_ascii=False, indent=2)\n\n# 从文件读\nwith open("data.json", encoding="utf-8") as f:\n    loaded = json.load(f)\nprint(loaded["name"])', lang.id) +
+      code('import json\n\ndata = {\n    "name": "小明",\n    "age": 18,\n    "scores": [90, 85, 78],\n    "address": {"city": "北京", "district": "海淀"}\n}\n\n# 写到文件\nwith open("data.json", "w", encoding="utf-8") as f:\n    json.dump(data, f, ensure_ascii=False, indent=2)\n\n# 从文件读\nwith open("data.json", encoding="utf-8") as f:\n    loaded = json.load(f)\nprint(loaded["name"])', 'python') +
       para('dump 和 dumps 的区别，以及 load 和 lode 的区别，是初学最容易混的：') +
       expList([
         ['json.dump(obj, f)', '把对象写成文件。参数是「对象 + 文件」。'],
@@ -142,7 +142,7 @@
       para('sys.argv 是一个列表，第 0 个是脚本名，后面是参数。所以真正的参数从 argv[1] 开始。' +
         '运行 python script.py hello world，argv 就是 ["script.py", "hello", "world"]。') +
       para('这种方式简单，但参数一多就难用了——你得记住「第几个参数是什么意思」。所以真实项目用 argparse 库：') +
-      code('import argparse\n\nparser = argparse.ArgumentParser(description="统计文件行数")\nparser.add_argument("path", help="文件路径")\nparser.add_argument("-n", "--number", type=int, default=10, help="显示前几行")\nargs = parser.parse_args()\n\nprint("文件：", args.path)\nprint("行数：", args.number)', lang.id) +
+      code('import argparse\n\nparser = argparse.ArgumentParser(description="统计文件行数")\nparser.add_argument("path", help="文件路径")\nparser.add_argument("-n", "--number", type=int, default=10, help="显示前几行")\nargs = parser.parse_args()\n\nprint("文件：", args.path)\nprint("行数：", args.number)', 'python') +
       para('用了 argparse 之后，你的脚本就有了「--help」帮助信息、参数类型检查、默认值、必填校验。' +
         '这就是「专业命令行工具」和「随手写的小脚本」的区别。运行 python script.py -h 就能看到自动生成的说明。') +
       para('什么时候用哪个？如果你只是自己用、参数就一两个，sys.argv 够了。如果这个脚本要给同事用、或者要长期维护，' +
@@ -150,16 +150,16 @@
 
     h += sec('08', '完整例子：三个能直接跑的小工具',
       para('第一个：把用户输入存成待办清单，支持追加和查看。这是「输入 + 文件」的最小闭环。') +
-      code('def add_todo(text):\n    with open("todo.txt", "a", encoding="utf-8") as f:\n        f.write(text + "\\n")\n    print("已添加：" + text)\n\ndef show_todos():\n    try:\n        with open("todo.txt", encoding="utf-8") as f:\n            lines = [line.strip() for line in f if line.strip()]\n    except FileNotFoundError:\n        print("还没有待办事项")\n        return\n\n    if not lines:\n        print("还没有待办事项")\n        return\n\n    print("共 " + str(len(lines)) + " 条：")\n    for i, line in enumerate(lines, start=1):\n        print(str(i) + ". " + line)\n\nadd_todo("买牛奶")\nadd_todo("写周报")\nshow_todos()', lang.id) +
+      code('def add_todo(text):\n    with open("todo.txt", "a", encoding="utf-8") as f:\n        f.write(text + "\\n")\n    print("已添加：" + text)\n\ndef show_todos():\n    try:\n        with open("todo.txt", encoding="utf-8") as f:\n            lines = [line.strip() for line in f if line.strip()]\n    except FileNotFoundError:\n        print("还没有待办事项")\n        return\n\n    if not lines:\n        print("还没有待办事项")\n        return\n\n    print("共 " + str(len(lines)) + " 条：")\n    for i, line in enumerate(lines, start=1):\n        print(str(i) + ". " + line)\n\nadd_todo("买牛奶")\nadd_todo("写周报")\nshow_todos()', 'python') +
       para('这个例子里有两个值得学的点。第一，add 用 "a" 模式（追加），show 用 "r" 模式（读取），各司其职。' +
         '第二，show_todos 里处理了「文件不存在」的情况——第一次运行时文件还没有，不能让它崩。' +
         'try/except FileNotFoundError 就是干这个的（下一章会详细讲）。') +
       para('第二个：把一份 CSV 转成 JSON。这是数据转换的典型场景。') +
-      code('import csv, json\n\nrows = []\nwith open("scores.csv", encoding="utf-8") as f:\n    for row in csv.DictReader(f):\n        row["score"] = int(row["score"])\n        rows.append(row)\n\nwith open("scores.json", "w", encoding="utf-8") as f:\n    json.dump(rows, f, ensure_ascii=False, indent=2)\n\nprint("转换完成，共 " + str(len(rows)) + " 条")', lang.id) +
+      code('import csv, json\n\nrows = []\nwith open("scores.csv", encoding="utf-8") as f:\n    for row in csv.DictReader(f):\n        row["score"] = int(row["score"])\n        rows.append(row)\n\nwith open("scores.json", "w", encoding="utf-8") as f:\n    json.dump(rows, f, ensure_ascii=False, indent=2)\n\nprint("转换完成，共 " + str(len(rows)) + " 条")', 'python') +
       para('注意 row["score"] = int(row["score"]) 这一行：CSV 读出来的所有值都是字符串，包括数字。' +
         '如果不转换，后面做数值计算就会出错。这是「读文件」时最隐蔽的问题——数据类型全丢了。') +
       para('第三个：统计一个目录下所有文件的总大小。它用到了「遍历目录」和「累加」。') +
-      code('import os\n\ndef dir_size(path):\n    total = 0\n    for name in os.listdir(path):\n        full = os.path.join(path, name)\n        if os.path.isfile(full):\n            total += os.path.getsize(full)\n    return total\n\nsize = dir_size(".")\nprint("当前目录总大小：" + str(round(size / 1024, 2)) + " KB")', lang.id) +
+      code('import os\n\ndef dir_size(path):\n    total = 0\n    for name in os.listdir(path):\n        full = os.path.join(path, name)\n        if os.path.isfile(full):\n            total += os.path.getsize(full)\n    return total\n\nsize = dir_size(".")\nprint("当前目录总大小：" + str(round(size / 1024, 2)) + " KB")', 'python') +
       para('这个函数只统计了「一层」目录，没有进子目录。要递归统计需要写递归函数或者用 os.walk——' +
         '那属于进阶内容，现在知道「有这个限制」就够了。真实的磁盘统计工具都要处理递归和权限问题，比这个复杂得多。'));
 

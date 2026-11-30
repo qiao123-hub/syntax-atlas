@@ -65,7 +65,7 @@
 
     h += sec('03', '切片：一次取一段',
       para('切片是列表最优雅的特性之一：用「起点:终点」的写法，一次取出连续的一段。') +
-      code('scores = [90, 85, 78, 95, 60, 72]\n\nprint(scores[1:4])    # [85, 78, 95]，下标 1、2、3\nprint(scores[:3])     # [90, 85, 78]，从头开始\nprint(scores[3:])     # [95, 60, 72]，到末尾\nprint(scores[-2:])    # [60, 72]，最后两个\nprint(scores[::2])    # [90, 78, 60]，每隔一个取一个\nprint(scores[::-1])   # [72, 60, 95, 78, 85, 90]，倒序', lang.id) +
+      code('scores = [90, 85, 78, 95, 60, 72]\n\nprint(scores[1:4])    # [85, 78, 95]，下标 1、2、3\nprint(scores[:3])     # [90, 85, 78]，从头开始\nprint(scores[3:])     # [95, 60, 72]，到末尾\nprint(scores[-2:])    # [60, 72]，最后两个\nprint(scores[::2])    # [90, 78, 60]，每隔一个取一个\nprint(scores[::-1])   # [72, 60, 95, 78, 85, 90]，倒序', 'python') +
       para('切片的规则是「含头不含尾」：scores[1:4] 包含下标 1、2、3，不包含 4。这个规则和 range 一致，' +
         '也和「长度」这个概念能对上——1:4 正好是 3 个元素，4 减 1 等于 3。') +
       para('记住三个省略的含义，切片就通了：') +
@@ -93,18 +93,18 @@
         '字典找键是「直接算出去哪一格」，一次就到位。所以如果你要频繁「按某个名字查数据」，' +
         '一定用字典，不要用列表 + 循环查找。这个选择能让程序快几百倍。') +
       para('取值的两种写法，差别很大：') +
-      code('student = {"name": "小明", "age": 18}\n\nprint(student["name"])              # 小明\nprint(student.get("phone"))        # None，键不存在也不报错\nprint(student.get("phone", "未填")) # 未填，给默认值\n\n# print(student["phone"])          # 这一行会报 KeyError', lang.id) +
+      code('student = {"name": "小明", "age": 18}\n\nprint(student["name"])              # 小明\nprint(student.get("phone"))        # None，键不存在也不报错\nprint(student.get("phone", "未填")) # 未填，给默认值\n\n# print(student["phone"])          # 这一行会报 KeyError', 'python') +
       para('用方括号取值，键不存在会直接报错（KeyError），程序崩溃。用 get 取值，键不存在返回 None 或你指定的默认值。' +
         '什么时候用哪个？「这个键必须存在，不存在就是程序出错」用方括号，让错误尽早暴露；' +
         '「这个键可能没有，没有就走默认逻辑」用 get。真实项目里 get 用得更频繁，因为数据经常不完整。') +
       para('还有一个高频操作是「统计词频」，它把字典的用法展示得很完整：') +
-      code('text = "苹果 香蕉 苹果 橘子 香蕉 苹果"\ncounts = {}\n\nfor word in text.split():\n    counts[word] = counts.get(word, 0) + 1\n\nprint(counts)   # {\'苹果\': 3, \'香蕉\': 2, \'橘子\': 1}', lang.id) +
+      code('text = "苹果 香蕉 苹果 橘子 香蕉 苹果"\ncounts = {}\n\nfor word in text.split():\n    counts[word] = counts.get(word, 0) + 1\n\nprint(counts)   # {\'苹果\': 3, \'香蕉\': 2, \'橘子\': 1}', 'python') +
       para('counts.get(word, 0) + 1 这一行的意思是「取出这个词现在的计数，没有就当 0，然后加 1 存回去」。' +
         '这是「累加器 + 字典」的组合，是统计类需求的标准写法。把这一行背下来，你就能解决一大类问题。'));
 
     h += sec('05', '遍历：把容器里的东西一个个拿出来',
       para('容器最常用的操作就是遍历。列表和字典的遍历方式不一样，因为它们的结构不一样。') +
-      code('scores = [90, 85, 78]\n\nfor s in scores:\n    print(s)\n\nfor i, s in enumerate(scores):\n    print(i, s)\n\nstudent = {"name": "小明", "age": 18}\nfor key in student:\n    print(key, student[key])\n\nfor key, value in student.items():\n    print(key, "=", value)', lang.id) +
+      code('scores = [90, 85, 78]\n\nfor s in scores:\n    print(s)\n\nfor i, s in enumerate(scores):\n    print(i, s)\n\nstudent = {"name": "小明", "age": 18}\nfor key in student:\n    print(key, student[key])\n\nfor key, value in student.items():\n    print(key, "=", value)', 'python') +
       para('四种遍历，用途各不同：') +
       expList([
         ['for s in scores', '只要值，不要下标。最简单，优先用这个。'],
@@ -114,7 +114,7 @@
       ]) +
       para('一个常见需求：遍历时修改列表里的元素。直接 for s in scores: s = s * 2 是不行的，' +
         '因为 s 只是「值的副本」，改它不影响原列表。正确做法是按索引改：') +
-      code('scores = [90, 85, 78]\nfor i in range(len(scores)):\n    scores[i] = scores[i] + 5\nprint(scores)   # [95, 90, 83]', lang.id) +
+      code('scores = [90, 85, 78]\nfor i in range(len(scores)):\n    scores[i] = scores[i] + 5\nprint(scores)   # [95, 90, 83]', 'python') +
       para('或者更简洁地用列表推导式生成新列表（下面马上讲）。这个「遍历时改不了原元素」的坑很隐蔽，' +
         '因为代码不报错，只是「改了没效果」，你会盯着看半天想不通。') +
       para('另一个坑：遍历字典时不能增删键。会报「字典在迭代中改变了大小」。要改就先复制一份键的列表：for key in list(student): 然后随便改。'));
@@ -129,7 +129,7 @@
       '<div class="bgn-token"><code>[表达式 if 条件 else 另一表达式 for ...]</code><p>带分支。每个元素都要，但按条件算不同的值。</p></div>' +
       '</div>' +
       para('拿一个具体例子对比三种写法，你能立刻看出差别：') +
-      code('scores = [90, 85, 78, 95, 59]\n\n# 写法一：只要及格的分（筛选）\npassed = [s for s in scores if s >= 60]\nprint(passed)   # [90, 85, 78, 95]\n\n# 写法二：每个分都加 5（变换）\nadjusted = [s + 5 for s in scores]\nprint(adjusted) # [95, 90, 83, 100, 64]\n\n# 写法三：及格的标"过"，不及格标"挂"（分支）\nmarks = ["过" if s >= 60 else "挂" for s in scores]\nprint(marks)    # [\'过\', \'过\', \'过\', \'过\', \'挂\']', lang.id) +
+      code('scores = [90, 85, 78, 95, 59]\n\n# 写法一：只要及格的分（筛选）\npassed = [s for s in scores if s >= 60]\nprint(passed)   # [90, 85, 78, 95]\n\n# 写法二：每个分都加 5（变换）\nadjusted = [s + 5 for s in scores]\nprint(adjusted) # [95, 90, 83, 100, 64]\n\n# 写法三：及格的标"过"，不及格标"挂"（分支）\nmarks = ["过" if s >= 60 else "挂" for s in scores]\nprint(marks)    # [\'过\', \'过\', \'过\', \'过\', \'挂\']', 'python') +
       para('推导式什么时候不该用？当逻辑复杂到需要嵌套两层 for、或者条件长到要换行，就该改回普通循环。' +
         '推导式的价值是「一眼看懂」，一旦需要读三遍才能懂，它就失去了意义。团队代码里因为「炫技式推导式」被要求重写的例子非常多。') +
       para('另外要知道：推导式会一次性生成整个列表，占内存。如果数据量特别大（几百万条），应该用「生成器表达式」——' +
@@ -137,14 +137,14 @@
 
     h += sec('07', '嵌套结构：列表里装字典，字典里装列表',
       para('真实数据几乎都是嵌套的。最典型的形状是「一个列表，里面每个元素是一个字典」——比如一个班的学生档案。') +
-      code('students = [\n    {"name": "小明", "age": 18, "score": 92},\n    {"name": "小红", "age": 19, "score": 85},\n    {"name": "小刚", "age": 18, "score": 78}\n]\n\nfor stu in students:\n    print(stu["name"], stu["score"])\n\n# 找出分数最高的\nbest = students[0]\nfor stu in students:\n    if stu["score"] > best["score"]:\n        best = stu\nprint("最高分：", best["name"], best["score"])', lang.id) +
+      code('students = [\n    {"name": "小明", "age": 18, "score": 92},\n    {"name": "小红", "age": 19, "score": 85},\n    {"name": "小刚", "age": 18, "score": 78}\n]\n\nfor stu in students:\n    print(stu["name"], stu["score"])\n\n# 找出分数最高的\nbest = students[0]\nfor stu in students:\n    if stu["score"] > best["score"]:\n        best = stu\nprint("最高分：", best["name"], best["score"])', 'python') +
       para('读这种结构要一层层剥：students 是列表 → 每个元素是字典 → 字典里按 key 取值。' +
         '写代码时也是一层层进：先 for stu in students，再 stu["name"]。这个「由外到内」的顺序必须清楚，否则会写出 students["name"] 这种错误（列表不能用字符串下标）。') +
       para('反过来，「字典里装列表」也很常见，比如按分类整理数据：') +
-      code('by_class = {}\nstudents = [("一班", "小明"), ("二班", "小红"), ("一班", "小刚")]\n\nfor cls, name in students:\n    if cls not in by_class:\n        by_class[cls] = []\n    by_class[cls].append(name)\n\nprint(by_class)   # {\'一班\': [\'小明\', \'小刚\'], \'二班\': [\'小红\']}', lang.id) +
+      code('by_class = {}\nstudents = [("一班", "小明"), ("二班", "小红"), ("一班", "小刚")]\n\nfor cls, name in students:\n    if cls not in by_class:\n        by_class[cls] = []\n    by_class[cls].append(name)\n\nprint(by_class)   # {\'一班\': [\'小明\', \'小刚\'], \'二班\': [\'小红\']}', 'python') +
       para('这段代码有一个固定套路，叫「分组」：先判断键在不在，不在就建一个空列表，然后往里 append。' +
         '这个三段式在数据整理里出现频率极高，建议背下来。它还可以用 setdefault 写得更短：') +
-      code('for cls, name in students:\n    by_class.setdefault(cls, []).append(name)', lang.id) +
+      code('for cls, name in students:\n    by_class.setdefault(cls, []).append(name)', 'python') +
       para('setdefault(cls, []) 的意思是「如果 cls 这个键不存在，就先设成空列表，然后返回这个值」。' +
         '所以整行就是「拿到这个分类的列表，往里加一个名字」，不管它是新建的还是已有的。这个写法很紧凑，但可读性略低，用不用看团队风格。') +
       para('嵌套结构的访问要小心「空值」。students[0]["score"] 如果 students 是空列表，会报 IndexError；' +
@@ -153,17 +153,17 @@
 
     h += sec('08', '完整例子：三个能直接跑的小程序',
       para('第一个：统计一段文字里每个词出现的次数，并找出出现最多的三个。') +
-      code('text = "编程 学习 编程 实践 编程 学习 总结 实践 编程"\nwords = text.split()\n\ncounts = {}\nfor w in words:\n    counts[w] = counts.get(w, 0) + 1\n\npairs = sorted(counts.items(), key=lambda kv: -kv[1])\nfor word, n in pairs[:3]:\n    print(word, "出现", n, "次")', lang.id) +
+      code('text = "编程 学习 编程 实践 编程 学习 总结 实践 编程"\nwords = text.split()\n\ncounts = {}\nfor w in words:\n    counts[w] = counts.get(w, 0) + 1\n\npairs = sorted(counts.items(), key=lambda kv: -kv[1])\nfor word, n in pairs[:3]:\n    print(word, "出现", n, "次")', 'python') +
       para('这里的 sorted(counts.items(), key=lambda kv: -kv[1]) 是「按值降序排序」的固定写法，' +
         '值得单独记住：counts.items() 把字典变成 (键, 值) 的列表，key=lambda kv: -kv[1] 表示按第二个元素（值）的相反数排，' +
         '也就是从大到小。这个套路在「排行榜」「热门统计」里天天用。') +
       para('第二个：合并两个列表，去重并保持顺序。') +
-      code('a = [1, 3, 5, 7]\nb = [3, 4, 5, 9]\n\nmerged = []\nfor x in a + b:\n    if x not in merged:\n        merged.append(x)\nprint(merged)   # [1, 3, 5, 7, 4, 9]\n\n# 如果不在乎顺序，用集合更快\nprint(list(set(a + b)))   # 顺序不保证', lang.id) +
+      code('a = [1, 3, 5, 7]\nb = [3, 4, 5, 9]\n\nmerged = []\nfor x in a + b:\n    if x not in merged:\n        merged.append(x)\nprint(merged)   # [1, 3, 5, 7, 4, 9]\n\n# 如果不在乎顺序，用集合更快\nprint(list(set(a + b)))   # 顺序不保证', 'python') +
       para('两种写法各有代价：循环 + in 判断能保序，但每次 in 都要扫一遍列表，数据量大时很慢（O(n²)）；' +
         'set 去重极快（O(n)），但不保序。真实项目里如果既要快又要保序，会用「集合记录已见过 + 列表记录顺序」的组合。' +
         '这个权衡思维比记住某个写法更重要。') +
       para('第三个：把嵌套数据拍平成一张表。') +
-      code('orders = [\n    {"id": 1, "items": ["苹果", "香蕉"]},\n    {"id": 2, "items": ["橘子"]}\n]\n\nrows = []\nfor order in orders:\n    for item in order["items"]:\n        rows.append((order["id"], item))\n\nfor oid, item in rows:\n    print("订单", oid, "包含", item)', lang.id) +
+      code('orders = [\n    {"id": 1, "items": ["苹果", "香蕉"]},\n    {"id": 2, "items": ["橘子"]}\n]\n\nrows = []\nfor order in orders:\n    for item in order["items"]:\n        rows.append((order["id"], item))\n\nfor oid, item in rows:\n    print("订单", oid, "包含", item)', 'python') +
       para('「拍平」是数据处理的常见需求：一对多的关系（一个订单多个商品），要变成一行一条的表格才能导入 Excel 或数据库。' +
         '两层循环，外层走订单，内层走商品，每组合一次就往结果里加一行。这个模式你以后处理任何嵌套数据都会用到。'));
 

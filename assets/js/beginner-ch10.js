@@ -51,7 +51,7 @@
         ['finally 一定执行', '不管有没有出错、有没有 return，finally 里的代码都会跑。常用于清理资源。']
       ]) +
       para('这里最容易犯的错是「裸 except」——except 后面什么都不写：') +
-      code('# 千万不要这样写\ntry:\n    do_something()\nexcept:\n    pass', lang.id) +
+      code('# 千万不要这样写\ntry:\n    do_something()\nexcept:\n    pass', 'python') +
       para('为什么危险？因为它会捕获所有异常，包括你自己写错变量名导致的 NameError。' +
         '于是你的 bug 被悄悄吞掉，程序继续跑，结果完全不对，你还不知道为什么。' +
         '这比直接崩溃糟糕一百倍——崩溃至少告诉你「这里有问题」。') +
@@ -82,7 +82,7 @@
       para('有时候不是「别人传了坏数据」，而是「你自己发现了不合理的情况」，这时候应该主动抛出错误，让调用方知道。') +
       code(p.err && p.err.raiseCode, lang.id) +
       para('raise 的意义在于「明确表达『这个操作不该继续』」。看这个对比：') +
-      code('# 不好：返回一个特殊值，调用方可能忘记检查\ndef set_age(age):\n    if age < 0:\n        return -1      # 用一个魔法值表示错误\n    return age\n\n# 好：直接抛错，调用方必须处理\ndef set_age(age):\n    if age < 0:\n        raise ValueError("年龄不能是负数")\n    return age', lang.id) +
+      code('# 不好：返回一个特殊值，调用方可能忘记检查\ndef set_age(age):\n    if age < 0:\n        return -1      # 用一个魔法值表示错误\n    return age\n\n# 好：直接抛错，调用方必须处理\ndef set_age(age):\n    if age < 0:\n        raise ValueError("年龄不能是负数")\n    return age', 'python') +
       para('第一种写法的问题在于：调用方拿到 -1，可能直接拿去用了，因为它不知道 -1 是错误标记。' +
         '第二种写法，错误会「冒泡」到调用方，如果它不处理，程序就崩——这看起来更糟，其实是更好：' +
         '错误在最早的地方暴露，而不是被悄悄带到很远的地方才爆。') +
@@ -97,7 +97,7 @@
 
     h += sec('05', '用一个完整的例子把错误处理串起来',
       para('这个例子模拟「读配置 → 解析 → 使用」的全过程，每一步都可能出错，每一步都有对应的处理。') +
-      code('def load_config(path):\n    """读取配置，任何一步失败都给出明确提示并返回默认值。"""\n    try:\n        with open(path, encoding="utf-8") as f:\n            text = f.read()\n    except FileNotFoundError:\n        print("配置文件 " + path + " 不存在，使用默认配置")\n        return {"port": 8080, "debug": False}\n    except PermissionError:\n        print("没有权限读取 " + path + "，请检查文件权限")\n        return {"port": 8080, "debug": False}\n\n    try:\n        import json\n        cfg = json.loads(text)\n    except json.JSONDecodeError as e:\n        print("配置文件格式错误：第 " + str(e.lineno) + " 行，第 " + str(e.colno) + " 列")\n        print("原始错误：" + e.msg)\n        return {"port": 8080, "debug": False}\n\n    if "port" not in cfg:\n        print("配置缺少 port 字段，使用 8080")\n        cfg["port"] = 8080\n\n    return cfg\n\ncfg = load_config("config.json")\nprint("最终配置：", cfg)', lang.id) +
+      code('def load_config(path):\n    """读取配置，任何一步失败都给出明确提示并返回默认值。"""\n    try:\n        with open(path, encoding="utf-8") as f:\n            text = f.read()\n    except FileNotFoundError:\n        print("配置文件 " + path + " 不存在，使用默认配置")\n        return {"port": 8080, "debug": False}\n    except PermissionError:\n        print("没有权限读取 " + path + "，请检查文件权限")\n        return {"port": 8080, "debug": False}\n\n    try:\n        import json\n        cfg = json.loads(text)\n    except json.JSONDecodeError as e:\n        print("配置文件格式错误：第 " + str(e.lineno) + " 行，第 " + str(e.colno) + " 列")\n        print("原始错误：" + e.msg)\n        return {"port": 8080, "debug": False}\n\n    if "port" not in cfg:\n        print("配置缺少 port 字段，使用 8080")\n        cfg["port"] = 8080\n\n    return cfg\n\ncfg = load_config("config.json")\nprint("最终配置：", cfg)', 'python') +
       para('这段代码有四个值得学的地方：') +
       expList([
         ['分两段 try', '读文件和解析 JSON 是两个独立的步骤，分开处理，才能给出「到底哪一步错了」的提示。全包在一个 try 里，你就只知道「出错了」。'],
@@ -112,7 +112,7 @@
 
     h += sec('06', '类：把数据和操作打包在一起',
       para('到这里为止，你一直在写「函数 + 变量」。这在程序小的时候没问题，但数据一多就乱了。看这个例子：') +
-      code('# 没有类：数据和函数是分离的\nstudent_name = "小明"\nstudent_age = 18\nstudent_scores = [90, 85, 78]\n\ndef student_average(scores):\n    return sum(scores) / len(scores)\n\ndef student_upgrade(age):\n    return age + 1\n\n# 问题：这些函数和这些变量之间没有任何「绑定关系」\n# 别人看到 student_average 不知道它该配哪组数据', lang.id) +
+      code('# 没有类：数据和函数是分离的\nstudent_name = "小明"\nstudent_age = 18\nstudent_scores = [90, 85, 78]\n\ndef student_average(scores):\n    return sum(scores) / len(scores)\n\ndef student_upgrade(age):\n    return age + 1\n\n# 问题：这些函数和这些变量之间没有任何「绑定关系」\n# 别人看到 student_average 不知道它该配哪组数据', 'python') +
       para('类解决的就是这个问题：它把「一组数据」和「操作这组数据的函数」捆成一个整体。') +
       code(p.cls && p.cls.code, lang.id) +
       para('逐词拆开看：') +
@@ -172,7 +172,7 @@
         ['不该写类的情况', '只有一个方法、没有属性。那它本质上就是一个函数，别为了「面向对象」而面向对象。']
       ]) +
       para('一个具体的对比。下面这两种写法都对，但适用场景不同：') +
-      code('# 函数式：适合「一次算完就走」\ndef average(scores):\n    return sum(scores) / len(scores)\n\n# 面向对象：适合「数据要反复用、状态要保留」\nclass ScoreBoard:\n    def __init__(self):\n        self.scores = []\n\n    def add(self, score):\n        self.scores.append(score)\n\n    def average(self):\n        if not self.scores:\n            return 0\n        return sum(self.scores) / len(self.scores)', lang.id) +
+      code('# 函数式：适合「一次算完就走」\ndef average(scores):\n    return sum(scores) / len(scores)\n\n# 面向对象：适合「数据要反复用、状态要保留」\nclass ScoreBoard:\n    def __init__(self):\n        self.scores = []\n\n    def add(self, score):\n        self.scores.append(score)\n\n    def average(self):\n        if not self.scores:\n            return 0\n        return sum(self.scores) / len(self.scores)', 'python') +
       para('如果只是「给一组分数算平均」，用函数。如果是一个「不断有新分数进来的成绩板」，用类——' +
         '因为它需要记住「之前有哪些分数」，这就是状态。') +
       para('这个判断标准可以总结成一句话：需要记住状态，就用类；只是转换数据，就用函数。' +
@@ -180,7 +180,7 @@
 
     h += sec('10', '完整例子：一个带错误处理的小系统',
       para('最后一个例子，把这一章的两件事合起来：一个「学生成绩管理」，用类组织数据，用 try 处理各种异常输入。') +
-      code('class Student:\n    def __init__(self, name, scores=None):\n        if not name:\n            raise ValueError("姓名不能为空")\n        self.name = name\n        self.scores = scores or []\n\n    def add_score(self, score):\n        if not isinstance(score, (int, float)):\n            raise TypeError("分数必须是数字，收到 " + type(score).__name__)\n        if score < 0 or score > 100:\n            raise ValueError("分数必须在 0-100 之间，收到 " + str(score))\n        self.scores.append(score)\n\n    def average(self):\n        if not self.scores:\n            return 0\n        return sum(self.scores) / len(self.scores)\n\n    def __repr__(self):\n        return "Student(" + self.name + ", 平均 " + str(round(self.average(), 1)) + ")"\n\n\nstudents = []\nraw = [("小明", [90, 85, 78]), ("小红", [95, "88", 92]), ("", [70])]\n\nfor name, scores in raw:\n    try:\n        s = Student(name)\n        for sc in scores:\n            s.add_score(sc)\n        students.append(s)\n    except (ValueError, TypeError) as e:\n        print("跳过 " + repr(name) + "：" + str(e))\n\nfor s in students:\n    print(s)', lang.id) +
+      code('class Student:\n    def __init__(self, name, scores=None):\n        if not name:\n            raise ValueError("姓名不能为空")\n        self.name = name\n        self.scores = scores or []\n\n    def add_score(self, score):\n        if not isinstance(score, (int, float)):\n            raise TypeError("分数必须是数字，收到 " + type(score).__name__)\n        if score < 0 or score > 100:\n            raise ValueError("分数必须在 0-100 之间，收到 " + str(score))\n        self.scores.append(score)\n\n    def average(self):\n        if not self.scores:\n            return 0\n        return sum(self.scores) / len(self.scores)\n\n    def __repr__(self):\n        return "Student(" + self.name + ", 平均 " + str(round(self.average(), 1)) + ")"\n\n\nstudents = []\nraw = [("小明", [90, 85, 78]), ("小红", [95, "88", 92]), ("", [70])]\n\nfor name, scores in raw:\n    try:\n        s = Student(name)\n        for sc in scores:\n            s.add_score(sc)\n        students.append(s)\n    except (ValueError, TypeError) as e:\n        print("跳过 " + repr(name) + "：" + str(e))\n\nfor s in students:\n    print(s)', 'python') +
       para('跑这段代码，你会看到「小红」被跳过（因为 "88" 是字符串不是数字），「空名字」也被跳过。' +
         '这正是错误处理的价值：一条坏数据不会让整个程序崩掉，只影响它自己。') +
       para('注意 __repr__ 这个方法。它定义「打印这个对象时显示什么」。不定义的话，print(s) 会显示 ' +

@@ -23,13 +23,13 @@
 
     h += sec('01', '为什么要循环：从一个真实的痛苦说起',
       para('假设你要打印 1 到 5 这五个数字。不写循环的话，代码是这样的：') +
-      code('print(1)\nprint(2)\nprint(3)\nprint(4)\nprint(5)', lang.id) +
+      code('print(1)\nprint(2)\nprint(3)\nprint(4)\nprint(5)', 'python') +
       para('五行走通了，看起来还行。但需求马上会变：改成打印 1 到 100。你打算再敲 95 行？' +
         '再改成「打印 1 到用户输入的数字」——这就不可能靠手写完成了，因为你写代码时根本不知道用户会输入多少。') +
       para('这就是循环存在的根本原因：有些事情的重复次数，写代码的时候还不知道，必须等程序跑起来才知道。' +
         '循环让你把「重复多少次」变成一个可以计算的数字，而不是一堆复制粘贴的行。') +
       para('把上面五行改写成循环：') +
-      code('for i in range(1, 6):\n    print(i)', lang.id) +
+      code('for i in range(1, 6):\n    print(i)', 'python') +
       para('五行变两行。而且不管你要打印到 6 还是到 10000，只需要改一个数字，代码行数不变。' +
         '这不只是「省事」，更是「可维护」：需求变了，你改一个地方；用复制粘贴的写法，你得改一百个地方，还必须保证一处不漏。') +
       para('这里有个规律值得记住：当你在写代码时发现自己在「复制上一行，改一个数字，再粘贴」，' +
@@ -64,7 +64,7 @@
         ['range(5, 0, -1)', '步长为负表示倒着数。产生 5、4、3、2、1。倒序循环就靠它。']
       ]) +
       para('下面这段代码把这四种用法都跑一遍，你可以直接改数字观察结果：') +
-      code('for i in range(5):\n    print(i, end=" ")\nprint()\n\nfor i in range(1, 6):\n    print(i, end=" ")\nprint()\n\nfor i in range(0, 10, 2):\n    print(i, end=" ")\nprint()\n\nfor i in range(5, 0, -1):\n    print(i, end=" ")\nprint()', lang.id) +
+      code('for i in range(5):\n    print(i, end=" ")\nprint()\n\nfor i in range(1, 6):\n    print(i, end=" ")\nprint()\n\nfor i in range(0, 10, 2):\n    print(i, end=" ")\nprint()\n\nfor i in range(5, 0, -1):\n    print(i, end=" ")\nprint()', 'python') +
       para('这里用到了 print 的一个参数 end=" "，意思是「打印完不要换行，改用空格结尾」。' +
         '默认情况下 print 会自动换行（相当于 end="\\n"），所以不加这个参数，每个数字会占一行。' +
         '这个技巧在「把结果排成一行」时特别有用。') +
@@ -126,24 +126,24 @@
     h += sec('07', '循环里最常用的四个套路',
       para('循环本身只是「重复」，真正有用的是在循环里做的事。下面四个套路覆盖了初学阶段 90% 的循环场景，请逐个敲一遍。') +
       para('套路一：累加求和。把一堆数加起来，这是最基础的聚合操作。') +
-      code('total = 0\nfor n in [90, 85, 78, 95]:\n    total = total + n\nprint("总分：", total)\nprint("平均分：", total / 4)', lang.id) +
+      code('total = 0\nfor n in [90, 85, 78, 95]:\n    total = total + n\nprint("总分：", total)\nprint("平均分：", total / 4)', 'python') +
       para('注意 total = 0 这一行不能少，也不能写在循环里面。写在循环里，每轮都会被清零，最后只剩最后一个数。' +
         '这个变量叫「累加器」，它的位置（循环外）和初始值（0）都是固定的套路。') +
       para('套路二：计数。数一数满足条件的有多好个。') +
-      code('scores = [90, 85, 78, 95, 59]\npass_count = 0\nfor s in scores:\n    if s >= 60:\n        pass_count = pass_count + 1\nprint("及格人数：", pass_count)', lang.id) +
+      code('scores = [90, 85, 78, 95, 59]\npass_count = 0\nfor s in scores:\n    if s >= 60:\n        pass_count = pass_count + 1\nprint("及格人数：", pass_count)', 'python') +
       para('累加器和计数器长得几乎一样，区别只是「加的是值」还是「加的是 1」。这是两个最常用的模式，看到需求里有「总共」「一共」「多少个」，就往这两个套。') +
       para('套路三：找最大值。不用 max 函数，自己用循环找一遍，能帮你理解「比较 + 更新」的思路。') +
-      code('scores = [90, 85, 78, 95, 59]\nbest = scores[0]\nfor s in scores:\n    if s > best:\n        best = s\nprint("最高分：", best)', lang.id) +
+      code('scores = [90, 85, 78, 95, 59]\nbest = scores[0]\nfor s in scores:\n    if s > best:\n        best = s\nprint("最高分：", best)', 'python') +
       para('best 的初始值必须是列表里的第一个元素，不能是 0——如果所有分数都是负数，初始值 0 会导致结果错误。' +
         '这个细节很多教程不讲，但它是一个真实的 bug 来源。') +
       para('套路四：边遍历边构建新列表。把满足条件的元素挑出来，组成一个新列表。') +
-      code('scores = [90, 85, 78, 95, 59]\npassed = []\nfor s in scores:\n    if s >= 80:\n        passed.append(s)\nprint(passed)', lang.id) +
+      code('scores = [90, 85, 78, 95, 59]\npassed = []\nfor s in scores:\n    if s >= 80:\n        passed.append(s)\nprint(passed)', 'python') +
       para('这四段代码加起来不到 20 行，但它们组合起来能解决大量实际问题：统计、筛选、排序、找极值。' +
         '建议你把它们抄在一个文件里，改改数据跑几遍，直到能不看答案默写出来。'));
 
     h += sec('08', '遍历字典和字符串：循环能走的不只是数字',
       para('for 循环不只能配合 range，任何「一串东西」都能遍历。最常用的两种是字典和字符串。') +
-      code('student = {"name": "小明", "age": 18, "score": 92}\n\nfor key in student:\n    print(key)\n\nfor key, value in student.items():\n    print(key, "=", value)\n\nfor ch in "Python":\n    print(ch)', lang.id) +
+      code('student = {"name": "小明", "age": 18, "score": 92}\n\nfor key in student:\n    print(key)\n\nfor key, value in student.items():\n    print(key, "=", value)\n\nfor ch in "Python":\n    print(ch)', 'python') +
       para('三种遍历方式，结果完全不同，别搞混：') +
       expList([
         ['for key in student', '只拿到键（key），拿到的是 name、age、score 这三个字符串。'],
@@ -151,7 +151,7 @@
         ['for ch in "Python"', '字符串也是「一串字符」，可以逐个取出。中文字符串同样可以，一个汉字算一个字符。']
       ]) +
       para('还有一个常用技巧叫 enumerate，它能在遍历的同时拿到下标，省得你自己维护一个计数器：') +
-      code('names = ["小明", "小红", "小刚"]\nfor index, name in enumerate(names):\n    print(index, name)\n\nfor index, name in enumerate(names, start=1):\n    print("第", index, "个：", name)', lang.id) +
+      code('names = ["小明", "小红", "小刚"]\nfor index, name in enumerate(names):\n    print(index, name)\n\nfor index, name in enumerate(names, start=1):\n    print("第", index, "个：", name)', 'python') +
       para('enumerate 的第二个参数 start=1 表示「从 1 开始编号」，适合输出给人看（人习惯从 1 数）。' +
         '不传 start 就默认从 0 开始，适合配合下标使用。') +
       para('一个常见的错误：一边遍历列表一边删除元素。这会导致下标错乱，跳过某些元素。' +
@@ -159,16 +159,16 @@
 
     h += sec('09', '完整例子：三个能直接跑的小程序',
       para('第一个：猜数字。这是最经典的循环练习，把「输入、判断、循环」全串起来了。') +
-      code('secret = 42\ntries = 0\n\nwhile True:\n    guess = int(input("猜一个数字（1-100）："))\n    tries = tries + 1\n\n    if guess == secret:\n        print("猜对了！你用了", tries, "次")\n        break\n    elif guess < secret:\n        print("小了")\n    else:\n        print("大了")', lang.id) +
+      code('secret = 42\ntries = 0\n\nwhile True:\n    guess = int(input("猜一个数字（1-100）："))\n    tries = tries + 1\n\n    if guess == secret:\n        print("猜对了！你用了", tries, "次")\n        break\n    elif guess < secret:\n        print("小了")\n    else:\n        print("大了")', 'python') +
       para('注意 while True 这个写法：条件永远为真，看起来是死循环，但里面有 break 兜底——猜对时跳出。' +
         '这是「不知道要循环几次」的标准写法，比设一个 flag 变量更清楚。前提是你必须保证有一条路能 break，否则真会卡死。') +
       para('第二个：判断素数。它把循环、取余、break 全用上了。') +
-      code('n = 29\nis_prime = True\n\nif n < 2:\n    is_prime = False\nelse:\n    for i in range(2, n):\n        if n % i == 0:\n            is_prime = False\n            break\n\nif is_prime:\n    print(n, "是素数")\nelse:\n    print(n, "不是素数")', lang.id) +
+      code('n = 29\nis_prime = True\n\nif n < 2:\n    is_prime = False\nelse:\n    for i in range(2, n):\n        if n % i == 0:\n            is_prime = False\n            break\n\nif is_prime:\n    print(n, "是素数")\nelse:\n    print(n, "不是素数")', 'python') +
       para('这个例子里有两个值得学的点。第一，is_prime 这个「标志变量」在循环前设成 True，一旦发现能整除就改成 False 并 break。' +
         '这种「先假设成立，找到反例就推翻」的模式叫「标志位」，非常常用。第二，range(2, n) 只需要检查到 n 的平方根就能判断，' +
         '因为如果 n 有大于平方根的因数，必然有小于平方根的对应因数。这个优化等你学到算法时会展开，现在知道「可以优化」就够了。') +
       para('第三个：打印一个由星号组成的三角形。它练习的是「内层控制一行有几个」。') +
-      code('rows = 5\nfor i in range(1, rows + 1):\n    line = ""\n    for j in range(rows - i):\n        line = line + " "\n    for j in range(2 * i - 1):\n        line = line + "*"\n    print(line)', lang.id) +
+      code('rows = 5\nfor i in range(1, rows + 1):\n    line = ""\n    for j in range(rows - i):\n        line = line + " "\n    for j in range(2 * i - 1):\n        line = line + "*"\n    print(line)', 'python') +
       para('这里用了两个内层循环：第一个负责补空格，第二个负责打星号。空格数是 rows - i（第 1 行 4 个，第 5 行 0 个），' +
         '星号数是 2 * i - 1（1、3、5、7、9）。把这两个公式推出来，你就掌握了「用循环画图形」的核心思路：' +
         '每一行的内容由「行号」决定，找到行号和数量的关系，就能画出来。'));

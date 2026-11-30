@@ -199,27 +199,34 @@
     return false;
   }
 
-  /* 代码真实语言检测：L1 零基础讲义 49 门语言共用，里面有一部分跨语言概念示例
-     是硬编码的 Python 代码，但标签用的是页面语言（如 HTMLCSS 标签下贴着 print 代码）。
-     这里在渲染时校正标签，保证「标签 = 高亮 = 运行语言 = 源码真实语言」一致。
-     策略（保守，避免误伤 Swift/Dart/Kotlin 等本身就用 print 的语言）：
-       1) 命中 Python 独有强语法特征 → 判为 python；
-       2) 语言本身不用 print（java/c/rust/htmlcss…）却出现 print( → 判为 python；
-       3) 其余保持原标签。 */
-  var PRINT_LANGS = { swift:1, dart:1, kotlin:1, gdscript:1, mojo:1, julia:1, r:1,
-    ruby:1, php:1, perl:1, python:1, py:1, scala:1, groovy:1, nim:1, crystal:1,
-    elixir:1, clojure:1, powershell:1 };
+  /* 代码真实语言检测（保守兜底）。
+     L1 讲义里跨语言概念示例的 Python 代码已在数据源头直接标注 lang='python'，
+     这里只负责「AI 助教 / 外部注入」等少数场景的兜底校正。
+     原则：只认 Python 独有的强特征，且必须多特征组合命中，绝不能误伤
+     Ruby 的 def、Swift 的 self.、Java 的 System.out.print、Zig 的 std.debug.print 等真实代码。 */
   function detectCodeLang(lang, src) {
     var l = String(lang || '').toLowerCase();
     if (l === 'python' || l === 'py') return lang;
     var s = String(src || '');
-    var strong = /\bdef\s+[A-Za-z_]\w*\s*\(|\belif\b|\bexcept\b|\braise\s+\w|\bin\s+range\s*\(|\bfrom\s+\w+\s+import\b|\bself\.|"""|'''|\bwith\s+\w+\s+as\b|\[\w+\s+for\s+\w+\s+in\b|\bnot\s+in\b/;
-    if (strong.test(s)) return 'python';
-    /* Python 的 for-in 以冒号结尾、括号外（Kotlin/Swift/Java 的 for(...) 带括号，不匹配） */
-    if (/\bfor\s+[\w,\s]+?\s+in\s+[^(){}:\n]+:\s*$/m.test(s)) return 'python';
-    /* print(...) 搭配 # 注释（Python 注释风格，行首或行尾）→ python（Swift/Dart 真实代码用 //） */
-    if (/\bprint\s*\(/.test(s) && /#\s*\S/.test(s)) return 'python';
-    if (!PRINT_LANGS[l] && /\bprint\s*\(/.test(s)) return 'python';
+    /* Python 独有强特征（其他语言几乎不会同时出现）：命中 2 个及以上才判 python */
+    var hits = 0;
+    if (/\belif\b/.test(s)) hits++;
+    if (/\bexcept\b/.test(s)) hits++;
+    if (/\bfrom\s+\w+\s+import\b/.test(s)) hits++;
+    if (/\bin\s+range\s*\(/.test(s)) hits++;
+    if (/\bdef\s+\w+\s*\([^)]*\)\s*:/.test(s)) hits++;          // def 带冒号（排除 Ruby/Elixir 的 def）
+    if (/"""|'''/.test(s)) hits++;
+    if (/\bwith\s+\w+\s+as\b|\bwith\s+\w+\([^)]*\)\s+as\b/.test(s)) hits++;
+    if (/\[\w+\s+for\s+\w+\s+in\b/.test(s)) hits++;              // 列表推导
+    if (/\bnot\s+in\b/.test(s)) hits++;
+    if (/\bimport\s+(csv|json|os|sys|re|math)\b/.test(s)) hits++;
+    if (/\bcsv\.(DictReader|reader|writer)\b/.test(s)) hits++;
+    if (/\bjson\.(dump|load|dumps|loads)\b/.test(s)) hits++;
+    if (/\bensure_ascii\b/.test(s)) hits++;
+    if (/\benumerate\s*\(/.test(s)) hits++;
+    if (hits >= 2) return 'python';
+    /* 绝对独有的单特征：Python 的 None 字面量 / f-string / print end= 参数 */
+    if (/\bprint\s*\([^)]*\bend\s*=/.test(s) || /\bf["']\w+[^"']*\{[^}]+\}/.test(s)) return 'python';
     return lang;
   }
 
