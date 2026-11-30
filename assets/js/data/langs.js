@@ -15,7 +15,7 @@ window.LANGS.push({
   tags: ['数据/AI', '自动化', '服务端'],
   difficulty: 1,
   depth: 'full',
-  version: '3.13 / 3.14',
+  version: '3.13 / 3.14（核验于 2026.11，最新稳定 3.15）',
   year: 1991,
   typing: '动态强类型',
   paradigm: '多范式（OOP / 函数式）',
@@ -40,7 +40,7 @@ window.LANGS.push({
           title: '环境、解释器与项目骨架', meta: '90 MIN',
           points: [
             'uv / venv 做环境隔离，一个项目一个解释器',
-            'pyproject.toml 是唯一配置入口，setup.py 只做兼容',
+            '现代项目通常以 pyproject.toml 为主配置入口，setup.py 在旧项目里仍可能承担构建逻辑',
             'REPL 用来验证假设，不用来写程序',
             '锁定 3.12+ 后可以放心用类型参数语法与更快的解释器'
           ],
@@ -264,7 +264,7 @@ window.LANGS.push({
   tags: ['Web 前端', 'Node.js', '全栈'],
   difficulty: 2,
   depth: 'full',
-  version: 'ES2024 / Node 22 LTS',
+  version: 'ES2026 / Node 26 LTS（核验于 2026.11）',
   year: 1995,
   typing: '动态弱类型',
   paradigm: '多范式 / 事件驱动',
@@ -455,7 +455,7 @@ window.LANGS.push({
   tags: ['Web 前端', 'Node.js', '类型系统'],
   difficulty: 3,
   depth: 'full',
-  version: '5.7 / 5.8',
+  version: '5.7 / 5.8（核验于 2026.11，最新稳定 7.0）',
   year: 2012,
   typing: '静态结构化类型',
   paradigm: '多范式 + 类型编程',
@@ -733,11 +733,11 @@ window.LANGS.push({
           points: [
             '基本类型与包装类型：自动装箱有缓存与空指针风险',
             'equals 与 hashCode 必须成对重写',
-            'record 适合做值对象，天然不可变且自动生成方法',
+            'record 适合做值对象，组件隐式 final，并自动生成 equals/hashCode/toString；但若组件本身是可变引用，对象状态仍可变',
             'final 约束引用不变，不保证对象内部不变'
           ],
           code: { lang: 'java', src: 'public record Money(long cents, String currency) {\n    public Money {\n        if (cents < 0) throw new IllegalArgumentException("金额不能为负");\n    }\n    public Money plus(Money other) {\n        if (!currency.equals(other.currency)) throw new IllegalArgumentException("币种不同");\n        return new Money(cents + other.cents, currency);\n    }\n}' },
-          pitfall: '用 == 比较 String 或包装类型。只有基本类型才该用 ==。',
+          pitfall: '用 == 比较 String 或包装类型比较的是引用而非内容，应用 equals；== 适用于基本类型、枚举与同一 interned 常量的场景。',
           homework: '把订单金额从 double 改为 long 分或 BigDecimal，说明理由。',
           ref: { label: 'Record 类', url: 'https://dev.java/learn/records/' }
         },
@@ -858,7 +858,7 @@ window.LANGS.push({
   tags: ['Android', 'Compose', '跨平台', 'JVM'],
   difficulty: 2,
   depth: 'full',
-  version: '2.1 / K2 编译器 · Android 15',
+  version: '2.4 / K2 编译器（核验于 2026.11）',
   year: 2011,
   typing: '静态强类型（含空安全）',
   paradigm: '面向对象 / 函数式',
@@ -1095,7 +1095,7 @@ window.LANGS.push({
   tags: ['iOS', 'macOS', 'SwiftUI'],
   difficulty: 3,
   depth: 'core',
-  version: '6.0',
+  version: '6.0（核验于 2026.11，Swift 6.2 已发布）',
   year: 2014,
   typing: '静态强类型（含可选类型）',
   paradigm: '面向协议 / 函数式',
@@ -1868,7 +1868,7 @@ window.LANGS.push({
   tags: ['后端', '云原生', '并发'],
   difficulty: 2,
   depth: 'full',
-  version: '1.24',
+  version: '1.27（核验于 2026.11）',
   year: 2009,
   typing: '静态强类型',
   paradigm: '过程式 / 接口组合',
@@ -2322,7 +2322,7 @@ window.LANGS.push({
           code: { lang: 'fortran', src: 'subroutine axpy(n, a, x, y) bind(C, name="axpy")\n    use iso_c_binding, only: c_int, c_double\n    integer(c_int), value :: n\n    real(c_double), value :: a\n    real(c_double) :: x(n), y(n)\n    integer :: i\n    !$omp parallel do\n    do i = 1, n\n        y(i) = a * x(i) + y(i)\n    end do\nend subroutine axpy' },
           pitfall: '默认参数按引用传递，与 C 的按值传递不一致，必须写 value。',
           homework: '把 axpy 编译成 .so，用 Python 调用并验证结果。',
-          ref: { label: 'C 互操作', url: 'https://fortran-lang.org/learn/interop/' }
+          ref: { label: 'Fortran 官方文档', url: 'https://fortran-lang.org/' }
         }
       ]
     }
@@ -2363,7 +2363,7 @@ window.LANGS.push({
   official: [
     { label: 'Nim 官方教程', url: 'https://nim-lang.org/docs/tut1.html', note: '两部分教程' },
     { label: 'Nim 手册', url: 'https://nim-lang.org/docs/manual.html', note: '语义细节' },
-    { label: 'Nimble 包管理', url: 'https://nim-lang.org/docs/nimble.html', note: '依赖管理' }
+    { label: 'Nim 官方概览', url: 'https://nim-lang.org/docs/overview.html', note: '依赖管理与生态' }
   ],
   video: [
     { label: 'Nim 官方频道', url: 'https://www.youtube.com/@nimlang', note: '版本与特性' },
@@ -2887,7 +2887,7 @@ window.LANGS.push({
           code: { lang: 'scala', src: 'def parseAmount(s: String): Either[String, Long] =\n  s.toLongOption.filter(_ > 0)\n    .toRight(s"非法金额: $s")\n    .map(_ * 100)\n\ndef create(raw: String): Either[String, Order] =\n  for\n    cents <- parseAmount(raw)\n    order <- Order.create(cents)\n  yield order' },
           pitfall: '在 for 推导里混用 Future 与 Either，类型对不上还以为是语法问题。',
           homework: '实现订单创建的 Either 管道，错误信息可聚合。',
-          ref: { label: '错误处理', url: 'https://docs.scala-lang.org/scala3/book/fp-error-handling.html' }
+          ref: { label: 'Either API', url: 'https://www.scala-lang.org/api/current/scala/util/Either.html' }
         },
         {
           title: 'Spark 数据工程', meta: '150 MIN',
@@ -3164,7 +3164,7 @@ window.LANGS.push({
           code: { lang: 'ocaml', src: 'let () =\n  let domains = List.init 4 (fun i ->\n    Domain.spawn (fun () ->\n      let acc = ref 0 in\n      for j = 1 to 1_000_000 do acc := !acc + i * j done;\n      !acc))\n  in\n  let total = List.fold_left ( + ) 0 (List.map Domain.join domains) in\n  Printf.printf "total=%d\\n" total' },
           pitfall: '在 Domain 之间共享可变引用，没有同步就会数据竞争。',
           homework: '把一段计算密集代码改成多 Domain 并行，测量加速比。',
-          ref: { label: '并行编程', url: 'https://ocaml.org/docs/parallelism' }
+          ref: { label: 'OCaml 教程', url: 'https://ocaml.org/learn/tutorials/' }
         }
       ]
     }

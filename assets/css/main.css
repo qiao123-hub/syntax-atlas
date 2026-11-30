@@ -1022,6 +1022,10 @@ section { position: relative; }
   color: #8c8676; padding: 3px 8px; border: 1px dashed rgba(255,255,255,.14);
   white-space: nowrap;
 }
+.code__tag--warn {
+  color: #d8a86a; border-color: rgba(216,168,106,.4);
+  background: rgba(216,168,106,.07); cursor: help;
+}
 .code__out {
   font-family: var(--mono); font-size: 12px; line-height: 1.8;
   color: #d8d3c5; background: #100f0d; padding: 14px 18px;

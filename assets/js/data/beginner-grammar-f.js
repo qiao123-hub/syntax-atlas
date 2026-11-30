@@ -516,7 +516,7 @@
       ['注释', '# 开头。注意 shebang 也是 # 开头，但它是特殊的第一行。']
     ],
     comment: '# 井号是注释\necho "hi"   # 行尾也能写',
-    output: 'echo "你好，世界"\necho 42\necho "年龄：${18}"\nprintf "%.2f\\n" 3.14159',
+    output: 'echo "你好，世界"\necho 42\necho "年龄：18"\nprintf "%.2f\\n" 3.14159',
     var: 'name="小明"\nage=18\necho "$name $age"\nreadonly PI=3.14    # 只读变量\nunset age           # 删除变量',
     varT: [
       ['name="小明"', '赋值。等号两边不能有空格！这是 Bash 最容易错的地方。'],

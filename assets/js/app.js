@@ -206,6 +206,54 @@
     return !!ONLINE_RUNNABLE[String(lang || '').toLowerCase()];
   }
 
+  /* 代码块级可运行性判定（语言白名单只是第一道门，这里逐块再判一次）。
+     白名单语言里仍有「能点运行但根本跑不出结果」的片段，必须按内容拦截：
+       deps         依赖在线沙箱未装的第三方库（pandas/fastapi/pytest/JUnit…）
+       expected-fail 故意写错、用来演示编译失败的示例（如 Rust 借用冲突）
+       no-entry     C/C++ 带 #include 却没有 main，wrapSnippet 不会补入口 → 链接失败
+       multi-file   多文件/模块声明（module-info.java），塞进单文件必然失败
+     其余片段（含可被引擎补骨架的裸语句）返回 ok，保留运行按钮。
+     注意：判定只看「去掉注释后的有效代码」，否则被注释掉的示例会误伤。 */
+  var RUN_STATE_NOTE = {
+    deps: '需安装依赖 · 本地运行',
+    'expected-fail': '预期编译失败（教学示例）',
+    'no-entry': '代码片段 · 缺 main',
+    'multi-file': '多文件示例 · 本地运行'
+  };
+  function effectiveCode(lang, src) {
+    var l = String(lang || '').toLowerCase();
+    return String(src || '').split('\n').map(function (line) {
+      var t = line.trim();
+      if (/#include\s*</.test(t)) return line; // C/C++ 预处理指令，不是注释
+      if (/^(python|py|bash|sh|shell|ruby|perl|r|julia|yaml|toml|make)$/.test(l)) {
+        if (/^#/.test(t)) return '';
+        return line.replace(/\s+#.*$/, '');
+      }
+      if (/^(cpp|c|c\+\+|java|js|javascript|ts|typescript|go|rust|kotlin|swift|csharp|php|dart|scala|objectivec)$/.test(l)) {
+        if (/^\/\//.test(t) || /^\/\*/.test(t) || /^\*/.test(t)) return '';
+        return line.replace(/\s*\/\/.*$/, '');
+      }
+      if (/^(sql|lua)$/.test(l)) return line.replace(/\s*--.*$/, '');
+      return line;
+    }).join('\n');
+  }
+  function snippetRunState(lang, src) {
+    var l = String(lang || '').toLowerCase();
+    var eff = effectiveCode(lang, src);
+    if (/^(python|py)$/.test(l) &&
+        /\b(?:import|from)\s+(pandas|numpy|fastapi|pytest|flask|django|requests|tensorflow|torch|scipy|matplotlib|sklearn|sqlalchemy|pydantic|httpx|uvicorn|starlette|bs4|selenium|cv2)\b/.test(eff)) {
+      return 'deps';
+    }
+    if (l === 'java') {
+      if (/\bimport\s+org\.(junit|mockito|assertj|springframework|hamcrest)/.test(eff) ||
+          /^\s*module\s+[\w.]+\s*\{/m.test(eff)) return 'deps';
+      if (/module-info\.java/.test(String(src || ''))) return 'multi-file';
+    }
+    if (l === 'rust' && /&\w+\[0\]/.test(eff) && /\w+\.push\s*\(/.test(eff)) return 'expected-fail';
+    if (/^(c|cpp|c\+\+)$/.test(l) && /#include\s*</.test(eff) && !/\bmain\s*\(/.test(eff)) return 'no-entry';
+    return 'ok';
+  }
+
   /* 终端命令序列：shell 类语言但依赖本机环境（包管理器、工具链、系统服务、本地文件），
      远程沙箱里没有这些东西，点了运行只会得到 command not found。 */
   function isTerminalSeq(lang, src) {
@@ -259,13 +307,19 @@
     var lang = detectCodeLang(code.lang || 'js', code.src);
     var term = isTerminalSeq(lang, code.src);
     var label = term ? 'TERMINAL' : String(lang).toUpperCase();
-    var runnable = !term && canRunOnline(lang);
-    // term：终端命令；非白名单语言：在线服务不可用，统一提示到本地运行
-    var act = term
-      ? '<span class="code__tag">复制到本机执行</span>'
-      : (runnable
-          ? '<button class="code__run" type="button" data-run>▶ 运行</button>'
-          : '<span class="code__tag" title="该语言的在线运行环境暂不可用">在线运行暂不可用</span>');
+    var sr = snippetRunState(lang, code.src);          // 代码块级：逐块判定，不再只看语言
+    var runnable = !term && canRunOnline(lang) && sr === 'ok';
+    // 优先级：终端命令 > 代码块不可运行（依赖/预期失败/缺入口）> 语言不支持 > 运行按钮
+    var act;
+    if (term) {
+      act = '<span class="code__tag">复制到本机执行</span>';
+    } else if (sr !== 'ok') {
+      act = '<span class="code__tag code__tag--warn" title="' + esc(RUN_STATE_NOTE[sr] || '在线运行暂不可用') + '">' + esc(RUN_STATE_NOTE[sr] || '在线运行暂不可用') + '</span>';
+    } else if (runnable) {
+      act = '<button class="code__run" type="button" data-run>▶ 运行</button>';
+    } else {
+      act = '<span class="code__tag" title="该语言的在线运行环境暂不可用">在线运行暂不可用</span>';
+    }
     return '<div class="code" data-lang="' + esc(lang) + '"' + (term ? ' data-term="1"' : '') + '>' +
       '<div class="code__bar"><span>' + esc(label) + '</span>' +
       '<span class="code__acts">' + act +
