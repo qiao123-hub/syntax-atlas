@@ -17,7 +17,7 @@
     dart: { p: 'j0', id: 90, note: 'Dart 2.19 运行环境' },
     objectivec: { p: 'j0', id: 79 },
     c: { p: 'wb', c: 'gcc-head-c', fb: 103 },
-    cpp: { p: 'wb', c: 'gcc-head', fb: 105 },
+    cpp: { p: 'wb', c: 'gcc-head', fb: 105, opts: '-std=c++20' },
     rust: { p: 'wb', c: 'rust-1.100.0', fb: 108 },
     go: { p: 'wb', c: 'go-1.27.4', fb: 107 },
     zig: { p: 'wb', c: 'zig-0.13.0' },
@@ -81,7 +81,17 @@
         if (/^\s*(fun\s+main\s*\(|class\s|object\s|@file)/m.test(s)) return s;
         return 'fun main() {\n' + indentBlock(s, 4) + '\n}';
       case 'java':
-        if (/\b(public\s+)?class\s+\w+/.test(s)) return s;
+        /* 完整程序（自带 main）直接跑，去掉顶层 public 以免与文件名 Main.java 冲突 */
+        if (/\bstatic\s+void\s+main\s*\(/.test(s)) {
+          return s.replace(/\bpublic\s+(class|record|interface|enum)\b/g, '$1');
+        }
+        /* 顶层类型声明（record / class / interface / enum）不能塞进方法体：
+           改为 Main 的内部类型，再补一个空的 main，保证能编译通过。 */
+        if (/^\s*(public\s+)?(record|class|interface|enum)\s+\w+/m.test(s)) {
+          return 'class Main {\n' +
+            indentBlock(s.replace(/\bpublic\s+(record|class|interface|enum)\b/g, '$1'), 4) +
+            '\n    public static void main(String[] args) { }\n}';
+        }
         return 'class Main {\n    public static void main(String[] args) {\n' + indentBlock(s, 8) + '\n    }\n}';
       case 'go':
         if (/^\s*package\s+\w+/m.test(s)) return s;
@@ -121,9 +131,31 @@
         // 片段是多条各自以 . 结尾的查询；包进 main 要去掉句点、用逗号串起来
         var goals = s.split('\n').map(function (l) { return l.trim().replace(/\.\s*$/, ''); }).filter(Boolean).join(',\n    ');
         return ':- initialization(main).\n\nmain :-\n    ' + goals + ',\n    halt.';
-      case 'cobol':
+      case 'cobol': {
         if (/IDENTIFICATION\s+DIVISION/i.test(s)) return s;
-        return '       IDENTIFICATION DIVISION.\n       PROGRAM-ID. MAIN.\n       PROCEDURE DIVISION.\n' + indentBlock(s, 11) + '\n           STOP RUN.';
+        /* 片段可能是「纯过程语句」（DISPLAY ...），也可能是「数据定义」（01 WS-NAME PIC X(10).）。
+           数据定义不能塞进 PROCEDURE DIVISION，否则报 unknown statement '01'。
+           这里按行切成「数据段」和「过程段」，分别放进 DATA DIVISION 与 PROCEDURE DIVISION。 */
+        var procRe = /\b(DISPLAY|MOVE|COMPUTE|ADD|SUBTRACT|MULTIPLY|DIVIDE|IF|PERFORM|ACCEPT|CALL|EVALUATE|GO\s+TO|STOP\s+RUN)\b/i;
+        var clines = s.split('\n');
+        var dataLines = [], procLines = [], inProc = false;
+        if (!procRe.test(s)) {
+          dataLines = clines;                       // 整段都是数据定义
+        } else {
+          clines.forEach(function (l) {
+            if (!inProc && procRe.test(l)) inProc = true;
+            (inProc ? procLines : dataLines).push(l);
+          });
+        }
+        var cob = '       IDENTIFICATION DIVISION.\n       PROGRAM-ID. MAIN.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n';
+        var dl = dataLines.join('\n').replace(/^\s+|\s+$/g, '');
+        if (dl) cob += indentBlock(dl, 7) + '\n';
+        cob += '       PROCEDURE DIVISION.\n';
+        var pl = procLines.join('\n').replace(/^\s+|\s+$/g, '');
+        if (pl) cob += indentBlock(pl, 11) + '\n';
+        cob += '           STOP RUN.';
+        return cob;
+      }
       case 'vbnet':
         if (/\bModule\s+\w+/i.test(s)) return s;
         return 'Imports System\n\nModule Program\n    Sub Main()\n' + indentBlock(s, 8) + '\n    End Sub\nEnd Module';
@@ -135,12 +167,12 @@
     }
   }
 
-  function wb(code, compiler, note) {
+  function wb(code, compiler, note, rawOpts) {
     var tk = timeout(55000);
     return fetch(WB, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ compiler: compiler, code: code, stdin: '', 'compiler-option-raw': '' }),
+      body: JSON.stringify({ compiler: compiler, code: code, stdin: '', 'compiler-option-raw': rawOpts || '' }),
       signal: tk.signal
     }).then(function (r) {
       if (!r.ok) return r.text().then(function (t) { throw new Error('编译服务返回 ' + r.status + (t ? '：' + t.slice(0, 120) : '')); });
@@ -272,7 +304,7 @@
   function candidate(code, langId, m) {
     var list = [];
     if (m.p === 'wb') {
-      list.push(wb(code, m.c, m.note));
+      list.push(wb(code, m.c, m.note, m.opts));
       if (m.fb) list.push(j0(code, m.fb, m.note));       // 双通道：Wandbox 慢时 Judge0 兜底
     } else if (m.p === 'j0') {
       list.push(j0(code, m.id, m.note));
@@ -283,7 +315,7 @@
     return raceResolved(list).catch(function (e) {
       // 仅有 wb 且是「繁忙/临时不可用」时，延时重试一次
       if (m.p === 'wb' && !m.fb && /Resource temporarily unavailable|No such file|超时|繁忙/.test(e.message || '')) {
-        return new Promise(function (r) { setTimeout(r, 1200); }).then(function () { return wb(code, m.c, m.note); });
+        return new Promise(function (r) { setTimeout(r, 1200); }).then(function () { return wb(code, m.c, m.note, m.opts); });
       }
       throw e;
     });

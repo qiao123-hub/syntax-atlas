@@ -248,7 +248,7 @@
     args: '// php script.php hello world\nprint_r($argv);\necho "参数个数：" . ($argc - 1) . "\\n";',
     err: 'try {\n    $n = intdiv(10, 0);\n} catch (DivisionByZeroError $e) {\n    echo "不能除以零：" . $e->getMessage();\n} finally {\n    echo "无论如何都会执行";\n}',
     raise: 'function setAge($age) {\n    if ($age < 0) {\n        throw new InvalidArgumentException("年龄不能是负数，收到 $age");\n    }\n    return $age;\n}',
-    finally: 'function readConfig($path) {\n    try {\n        return file_get_contents($path);\n    } catch (ErrorException $e) {\n        echo "读取失败";\n        return "";\n    }\n}',
+    finally: 'function readConfig($path) {\n    // file_get_contents 失败返回 false + E_WARNING，不会抛 ErrorException\n    // 所以直接检查返回值，或用 set_error_handler 把 warning 转成异常\n    $data = @file_get_contents($path);  // @ 抑制 warning\n    if ($data === false) {\n        echo "读取失败";\n        return "";\n    }\n    return $data;\n}',
     errTrap: 'PHP 默认把很多错误当「警告」继续执行，而不是抛异常。要用 set_error_handler 把它转成异常，否则错误会被悄悄忽略。',
     cls: 'class Dog {\n    public string $name;\n    public int $age;\n\n    public function __construct($name, $age) {\n        $this->name = $name;\n        $this->age = $age;\n    }\n\n    public function bark(): void {\n        echo $this->name . " 在叫：汪汪！\\n";\n    }\n}\n\n$d = new Dog("旺财", 3);\n$d->bark();',
     clsT: [
@@ -423,7 +423,7 @@
       ['没有分号', 'Kotlin 不需要分号。']
     ],
     comment: '// 单行注释\n/* 多行注释 */\nfun main() { println("hi") }',
-    output: 'println("你好，世界")\nprintln(42)\nprintln("年龄：$18")\nprintln("保留两位：%.2f".format(3.14159))',
+    output: 'println("你好，世界")\nprintln(42)\nprintln("年龄：${18}")\nprintln("保留两位：%.2f".format(3.14159))',
     var: 'val name = "小明"     // 不可变，相当于 final\nvar age = 18           // 可变\nage += 1\nprintln("$name $age")',
     varT: [
       ['val', '不可变变量（value）。优先用它。'],

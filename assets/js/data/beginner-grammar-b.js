@@ -241,7 +241,7 @@
     read: '#include <fstream>\n#include <string>\n\nstd::ifstream f("notes.txt");\nif (!f) { std::cerr << "打不开文件\\n"; return 1; }\n\nstd::string line;\nwhile (std::getline(f, line)) {\n    std::cout << line << "\\n";\n}',
     write: '#include <fstream>\n\nstd::ofstream f("output.txt");\nf << "第一行\\n" << "第二行\\n";\nf.close();\n\n/* 追加：std::ofstream f("output.txt", std::ios::app); */',
     args: 'int main(int argc, char *argv[]) {\n    std::cout << "参数个数：" << argc << "\\n";\n    for (int i = 0; i < argc; i++)\n        std::cout << i << "：" << argv[i] << "\\n";\n    return 0;\n}',
-    err: '#include <stdexcept>\n\ntry {\n    int n = std::stoi("abc");\n    std::cout << n << "\\n";\n} catch (const std::invalid_argument &e) {\n    std::cout << "不是合法数字：" << e.what() << "\\n";\n} catch (const std::exception &e) {\n    std::cout << "其它错误：" << e.what() << "\\n";\n}',
+    err: '#include <stdexcept>\n#include <iostream>\n#include <string>\n\nint main() {\n    try {\n        int n = std::stoi("abc");\n        std::cout << n << "\\n";\n    } catch (const std::invalid_argument &e) {\n        std::cout << "不是合法数字：" << e.what() << "\\n";\n    } catch (const std::exception &e) {\n        std::cout << "其它错误：" << e.what() << "\\n";\n    }\n}',
     raise: 'int set_age(int age) {\n    if (age < 0)\n        throw std::invalid_argument("年龄不能是负数，收到 " + std::to_string(age));\n    return age;\n}',
     finally: '/* C++ 没有 finally，用 RAII：对象的析构函数自动执行清理 */\n{\n    std::ofstream f("a.txt");\n    f << "写点东西";\n}   // 离开作用域，f 自动关闭，哪怕中途抛异常',
     errTrap: '捕获异常要按「引用」捕（catch (const std::exception &e)），按值捕会复制对象，还可能「切片」丢失子类信息。',

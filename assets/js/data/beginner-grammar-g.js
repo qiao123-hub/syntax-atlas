@@ -360,7 +360,7 @@
     hello: '       IDENTIFICATION DIVISION.\n       PROGRAM-ID. HELLO.\n       PROCEDURE DIVISION.\n           DISPLAY "Hello, World!".\n           STOP RUN.',
     run: 'cobc -x hello.cob && ./hello',
     helloT: [
-      ['       (7 个空格)', 'COBOL 的固定格式：前 6 列是序号区，第 7 列开始才是代码。'],
+      ['       (7 个空格)', 'COBOL 固定格式：第 1–6 列序号区，第 7 列指示符区（* 为注释），第 8–11 列 A 区、第 12–72 列 B 区；代码从第 8 列开始。'],
       ['IDENTIFICATION DIVISION.', '四大部之一，标识程序。'],
       ['PROGRAM-ID. HELLO.', '程序名。'],
       ['PROCEDURE DIVISION.', '过程部，写具体逻辑。'],
@@ -455,7 +455,7 @@
       ['一切皆字符串', '连数字本质也是字符串。']
     ],
     comment: '# 井号是注释\nputs "hi"',
-    output: 'puts "你好，世界"\nputs 42\nputs "年龄：$age"\nputs [format "%.2f" 3.14159]',
+    output: 'set age 18\nputs "你好，世界"\nputs 42\nputs "年龄：$age"\nputs [format "%.2f" 3.14159]',
     var: 'set name "小明"\nset age 18\nputs "$name $age"',
     varT: [
       ['set name "小明"', '赋值用 set 命令，不是 =。'],

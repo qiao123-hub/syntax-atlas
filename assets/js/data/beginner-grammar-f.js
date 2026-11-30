@@ -101,7 +101,7 @@
     dict: "-- 一对多关系：一张表存学生，一张表存成绩\nSELECT s.name, g.subject, g.score\nFROM students s\nJOIN grades g ON g.student_id = s.id\nWHERE s.id = 1;",
     iter: "SELECT subject, AVG(score) AS avg_score\nFROM grades\nGROUP BY subject\nHAVING AVG(score) >= 80\nORDER BY avg_score DESC;",
     arrayTrap: 'WHERE 在分组前过滤行，HAVING 在分组后过滤组。把聚合条件写在 WHERE 里会报错。',
-    str: "SELECT CONCAT(first_name, ' ', last_name) AS full_name,\n       LENGTH(name) AS len,\n       UPPER(name) AS upper_name,\n       SUBSTR(name, 1, 2) AS first_two\nFROM students;",
+    str: "SELECT CONCAT(first_name, ' ', last_name) AS full_name,\n       LENGTH(first_name) AS len,\n       UPPER(first_name) AS upper_name,\n       SUBSTR(first_name, 1, 2) AS first_two\nFROM students;",
     slice: "SELECT SUBSTRING(name FROM 1 FOR 2) AS prefix,\n       RIGHT(name, 2) AS suffix\nFROM students;\n\n-- 不同数据库函数名不一样：MySQL 用 SUBSTR，PostgreSQL 用 SUBSTRING",
     format: "SELECT TO_CHAR(NOW(), 'YYYY-MM-DD') AS today;      -- PostgreSQL\nSELECT DATE_FORMAT(NOW(), '%Y-%m-%d');              -- MySQL\nSELECT ROUND(3.14159, 2) AS pi;",
     split: "-- SQL 没有 split。要拆字符串用正则或专门的函数\nSELECT REGEXP_SPLIT_TO_ARRAY('a,b,c', ',') AS parts;  -- PostgreSQL\n-- MySQL 8+ 可以用 JSON_TABLE 或递归 CTE 拆",
@@ -516,7 +516,7 @@
       ['注释', '# 开头。注意 shebang 也是 # 开头，但它是特殊的第一行。']
     ],
     comment: '# 井号是注释\necho "hi"   # 行尾也能写',
-    output: 'echo "你好，世界"\necho 42\necho "年龄：$18"\nprintf "%.2f\\n" 3.14159',
+    output: 'echo "你好，世界"\necho 42\necho "年龄：${18}"\nprintf "%.2f\\n" 3.14159',
     var: 'name="小明"\nage=18\necho "$name $age"\nreadonly PI=3.14    # 只读变量\nunset age           # 删除变量',
     varT: [
       ['name="小明"', '赋值。等号两边不能有空格！这是 Bash 最容易错的地方。'],

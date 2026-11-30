@@ -187,10 +187,18 @@
      其余语言（编译服务故障、无公开服务、或代码依赖本机环境）一律不显示运行按钮，
      只保留「复制」与「到本地运行」提示，避免用户点了只看到一串报错。
      若日后服务恢复，把对应语言 id 加进这个表即可重新出现运行按钮。 */
+  /* 在线运行白名单：只放「包裹器 + 运行器」实测能编译通过的语言。
+     以下是刻意排除的，不要因为「看起来简单」就加回来：
+       sql     —— 运行器是 SQLite，课程主示例是 PostgreSQL 语法，必然报错；
+       csharp  —— 运行器是 Mono 6.12（C# 9 以前），record / record struct 编译失败；
+       cpp     —— 需要 -std=c++20，已由 compiler.js 传编译选项，故保留；
+       java    —— 裸片段补 main、顶层 record 改为内部类型，已由 wrapSnippet 修正，故保留；
+       cobol   —— 数据段与过程段分流后再包裹，已修正，故保留。
+     其余语言（Swift/Dart/Zig/…）运行器版本与课程语法不匹配，统一显示「在线运行暂不可用」。 */
   var ONLINE_RUNNABLE = {
     javascript: 1, js: 1, typescript: 1, htmlcss: 1, html: 1, css: 1, solidity: 1,
     python: 1, py: 1, java: 1, kotlin: 1, c: 1, cpp: 1, rust: 1, go: 1,
-    csharp: 1, php: 1, ruby: 1, lua: 1, bash: 1, sql: 1, clojure: 1,
+    php: 1, ruby: 1, lua: 1, bash: 1, clojure: 1,
     groovy: 1, pascal: 1, fortran: 1, cobol: 1, objectivec: 1, matlab: 1,
     perl: 1, julia: 1
   };

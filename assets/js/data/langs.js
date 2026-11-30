@@ -101,7 +101,7 @@ window.LANGS.push({
             '循环导入的根因是模块级副作用，解法是延迟导入或抽出依赖',
             'src/ 布局能避免「本地能跑、安装后找不到包」'
           ],
-          code: { lang: 'python', src: '# 项目结构\n# src/atlas/__init__.py\n# src/atlas/core.py\n# tests/test_core.py\n\nfrom atlas.core import normalize   # 绝对导入，永远可预测\n\ndef normalize(text: str) -> str:\n    return " ".join(text.split()).lower()' },
+          code: { lang: 'python', src: '# 项目结构：\n# src/atlas/__init__.py\n# src/atlas/core.py\n# tests/test_core.py\n\n# 包内部模块用绝对导入（安装成 wheel 后路径永远可预测）：\n# from atlas.core import normalize\n\n# 下面是 core.py 里的实现，可独立运行：\ndef normalize(text: str) -> str:\n    return " ".join(text.split()).lower()\n\nprint(normalize("  Hello   World "))' },
           pitfall: '用 python 脚本所在目录碰运气找包。安装成 wheel 后路径全变，必须用可安装的包结构。',
           homework: '把一个单文件脚本拆成 src 布局的包，补上 __init__.py 与入口点。',
           ref: { label: '模块系统', url: 'https://docs.python.org/3/reference/import.html' }
@@ -140,7 +140,7 @@ window.LANGS.push({
             '参数化覆盖边界值，比复制粘贴五个测试函数好维护',
             '覆盖率是下限不是目标，没断言的测试也会「覆盖」'
           ],
-          code: { lang: 'python', src: 'import pytest\nfrom atlas.core import normalize\n\n@pytest.mark.parametrize("raw, expected", [\n    ("  Hello   World ", "hello world"),\n    ("A\\nB", "a b"),\n    ("", ""),\n])\ndef test_normalize(raw, expected):\n    assert normalize(raw) == expected' },
+          code: { lang: 'python', src: '# 真实项目里用 pytest：\n# import pytest\n# from atlas.core import normalize\n\n# 这里内联定义，保证示例可独立运行\ndef normalize(text: str) -> str:\n    return " ".join(text.split()).lower()\n\n# pytest.mark.parametrize 的思想：一组输入 → 期望输出\ncases = [("  Hello   World ", "hello world"), ("  A  B  ", "a b"), ("", "")]\nfor raw, expected in cases:\n    assert normalize(raw) == expected, (raw, expected)\nprint("全部通过")' },
           pitfall: '测试依赖执行顺序或共享可变状态，单独跑就挂。',
           homework: '为你的 CLI 工具写 8 个测试：正常路径 3 个、边界 3 个、异常 2 个。',
           ref: { label: 'pytest 文档', url: 'https://docs.pytest.org/' }
@@ -376,7 +376,7 @@ window.LANGS.push({
             '并发上限用信号量或分批，避免打爆下游',
             'try / catch 能捕获 await 的拒绝，但捕获不了未返回的 Promise'
           ],
-          code: { lang: 'javascript', src: 'async function mapLimit(items, limit, fn) {\n  const out = [];\n  const queue = [...items];\n  const workers = Array.from({ length: limit }, async () => {\n    while (queue.length) {\n      const item = queue.shift();\n      out.push(await fn(item));\n    }\n  });\n  await Promise.all(workers);\n  return out;\n}' },
+          code: { lang: 'javascript', src: 'async function mapLimit(items, limit, fn) {\n  // 按下标写回，保证结果顺序与输入一致，不受完成先后影响\n  const results = new Array(items.length);\n  let cursor = 0;\n  const workers = Array.from({ length: Math.min(limit, items.length) }, async () => {\n    while (true) {\n      const index = cursor++;\n      if (index >= items.length) break;\n      results[index] = await fn(items[index], index);\n    }\n  });\n  await Promise.all(workers);\n  return results;\n}' },
           pitfall: 'await 写在循环里逐个请求 100 次，耗时是并发的 100 倍。',
           homework: '把 50 个请求改为并发上限 5，打印每批完成时间。',
           ref: { label: 'MDN · async function', url: 'https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Reference/Statements/async_function' }
@@ -484,7 +484,7 @@ window.LANGS.push({
             '可选属性与 exactOptionalPropertyTypes 的区别',
             'readonly 只约束编译期，运行时不冻结'
           ],
-          code: { lang: 'typescript', src: 'interface User {\n  readonly id: string;\n  name: string;\n  email?: string;\n}\n\nfunction greet(user: User) {\n  return `Hi ${user.name}`;\n}\n\n// 结构兼容：多余字段在变量赋值时允许\ngreet({ id: "u1", name: "Ada", age: 36 });' },
+          code: { lang: 'typescript', src: 'interface User {\n  readonly id: string;\n  name: string;\n  email?: string;\n}\n\nfunction greet(user: User) {\n  return `Hi ${user.name}`;\n}\n\n// 结构兼容：把对象先赋给未标注类型的变量，再传入即可（多余字段放行）\nconst u = { id: "u1", name: "Ada", age: 36 };\ngreet(u);\n// 注意：直接 greet({ id: "u1", name: "Ada", age: 36 }) 会触发「新鲜对象字面量」的多余属性检查' },
           pitfall: '以为把对象标成 readonly 就不可变，运行时照样能被改。',
           homework: '用 type 与 interface 各定义一个订单模型，说明你选择的原因。',
           ref: { label: '对象类型', url: 'https://www.typescriptlang.org/docs/handbook/2/objects.html' }
@@ -1150,7 +1150,7 @@ window.LANGS.push({
             'ARC 靠引用计数，闭包捕获 self 容易循环引用',
             'weak / unowned 打破循环，weak 需可选类型'
           ],
-          code: { lang: 'swift', src: 'protocol Repository {\n    associatedtype Item\n    func all() async throws -> [Item]\n}\n\nfinal class OrderListViewModel {\n    private let repo: any Repository\n    init(repo: any Repository) { self.repo = repo }\n\n    func load() async throws -> [Order] { try await repo.all() }\n}\n\nfinal class DetailVC {\n    var onClose: (() -> Void)?\n    func bind() {\n        onClose = { [weak self] in self?.dismiss() }\n    }\n}' },
+          code: { lang: 'swift', src: 'protocol Repository {\n    associatedtype Item\n    func all() async throws -> [Item]\n}\n\n// 带 associatedtype 的协议用泛型约束，而不是 any Repository\nfinal class OrderListViewModel<R: Repository> where R.Item == Order {\n    private let repo: R\n    init(repo: R) { self.repo = repo }\n\n    func load() async throws -> [Order] { try await repo.all() }\n}\n\nfinal class DetailVC {\n    var onClose: (() -> Void)?\n    func bind() {\n        onClose = { [weak self] in self?.dismiss() }\n    }\n}' },
           pitfall: '在闭包里强引用 self，页面退出后不释放。用 [weak self]。',
           homework: '找出你项目里 3 处潜在的循环引用，并说明修复方式。',
           ref: { label: 'ARC', url: 'https://docs.swift.org/swift-book/documentation/the-swift-programming-language/automaticreferencecounting/' }
@@ -1644,7 +1644,7 @@ window.LANGS.push({
             'reserve 避免反复扩容，shrink_to_fit 释放多余容量',
             '算法 + lambda 优于手写循环，意图更清晰'
           ],
-          code: { lang: 'cpp', src: '#include <algorithm>\n#include <vector>\n\nstd::vector<int> xs{5, 2, 9, 1, 7};\nstd::ranges::sort(xs);\n\nauto evens = xs | std::views::filter([](int x) { return x % 2 == 0; });\nfor (int x : evens) std::println("{}", x);' },
+          code: { lang: 'cpp', src: '#include <algorithm>\n#include <vector>\n#include <ranges>\n#include <iostream>\n\nint main() {\n    std::vector<int> xs{5, 2, 9, 1, 7};\n    std::ranges::sort(xs);\n\n    auto evens = xs | std::views::filter([](int x) { return x % 2 == 0; });\n    for (int x : evens) std::cout << x << "\\n";\n}' },
           pitfall: '在遍历 vector 时 push_back，迭代器失效导致崩溃。',
           homework: '用 STL 算法实现 Top-K（不排序全量），并分析复杂度。',
           ref: { label: 'STL 算法', url: 'https://en.cppreference.com/w/cpp/algorithm' }
@@ -1722,7 +1722,7 @@ window.LANGS.push({
   tags: ['系统', '云原生', 'WebAssembly'],
   difficulty: 4,
   depth: 'full',
-  version: '1.84 / Edition 2024',
+  version: 'Edition 2024（Rust 1.85+）',
   year: 2010,
   typing: '静态强类型（所有权）',
   paradigm: '多范式 + 零成本抽象',
@@ -1965,10 +1965,10 @@ window.LANGS.push({
             'pprof 看 CPU、内存、阻塞、goroutine',
             '逃逸分析决定变量在栈还是堆，go build -gcflags="-m"',
             '编译成静态二进制，容器镜像可以极小',
-            'GOMAXPROCS 与容器 CPU limit 要匹配'
+            'GOMAXPROCS 默认值在 Go 1.25+ 已感知容器 CPU limit'
           ],
           code: { lang: 'go', src: 'import _ "net/http/pprof"\n\ngo func() {\n\tlog.Println(http.ListenAndServe("localhost:6060", nil))\n}()\n\n// go tool pprof -http=:8081 http://localhost:6060/debug/pprof/profile?seconds=30' },
-          pitfall: '在容器里不设 GOMAXPROCS，Go 以为有宿主机那么多核，调度开销变大。',
+          pitfall: 'Go 1.25 以前，容器里不设 GOMAXPROCS 会按宿主机核数调度，开销变大；1.25+ 已默认读取 cgroup CPU limit，旧教程的「必须手动设」结论已过时，但要确认你的运行时版本。',
           homework: '对一个接口做压测并用 pprof 找热点，把 P99 降低 30%。',
           ref: { label: 'pprof 文档', url: 'https://pkg.go.dev/net/http/pprof' }
         }
@@ -2446,7 +2446,7 @@ window.LANGS.push({
   tags: ['后端', '游戏', '桌面', '跨平台'],
   difficulty: 2,
   depth: 'full',
-  version: '.NET 9 / C# 13',
+  version: '.NET 10 / C# 14',
   year: 2000,
   typing: '静态强类型（可空引用类型）',
   paradigm: '面向对象 / 函数式 / 异步',
@@ -4929,7 +4929,7 @@ window.LANGS.push({
   tags: ['.NET', 'Windows', '桌面', '企业应用'],
   difficulty: 1,
   depth: 'core',
-  version: '.NET 9 / VB 16.9',
+  version: '.NET 10 / VB 17',
   year: 2002,
   typing: '静态强类型',
   paradigm: '面向对象 / 事件驱动',

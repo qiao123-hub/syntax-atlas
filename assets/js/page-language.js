@@ -250,6 +250,63 @@
     }
     return null;
   }
+  /* ---------- L1 第 5–10 章：跨语言通识课的定位与「本语言对照」 ----------
+     这几章讲的是循环、函数、容器、字符串、IO、错误处理等通用编程概念，
+     讲义主体以 Python 作演示语言（概念最容易看清），但每门语言的页面都必须
+     给出「同一概念在本语言里怎么写」，否则就成了「拿 Python 课冒充 49 门语言」。
+     数据直接取该语言档案里的真实代码（BGN[langId].loop/func/array/str/io/err），
+     保证标签、语言、代码三者一致。 */
+  var UNIV_L1 = {
+    ch5: { kind: 'loop', name: '循环' },
+    ch6: { kind: 'func', name: '函数' },
+    ch7: { kind: 'array', name: '列表与字典' },
+    ch8: { kind: 'str', name: '字符串' },
+    ch9: { kind: 'io', name: '输入、输出与文件' },
+    ch10: { kind: 'err', name: '错误处理' }
+  };
+
+  function l1Note(bgn, lang) {
+    var u = UNIV_L1[bgn];
+    if (!u) return '';
+    var nm = S.esc(lang.name || lang.id);
+    return '<div class="langnote">' +
+      '<b class="langnote__tag">通用通识课</b>' +
+      '<p>本章讲的是<b>所有编程语言通用的「' + S.esc(u.name) + '」概念</b>，为了把概念本身讲透，' +
+      '讲义主体统一用 <b>Python</b> 作演示语言——不是把你正在学的 ' + nm + ' 换成了 Python。' +
+      '你在 ' + nm + ' 里写同一件事的真实代码，放在本章末尾的「用 ' + nm + ' 写这一章」里。</p>' +
+      '</div>';
+  }
+
+  function l1Bridge(bgn, prof, lang) {
+    var u = UNIV_L1[bgn];
+    if (!u || !prof) return '';
+    var item = prof[u.kind];
+    var src = item && item.code ? item.code : '';
+    if (!src) return '';
+    var nm = S.esc(lang.name || lang.id);
+    var body = '<div class="langbridge">' +
+      '<div class="langbridge__head"><b>用 ' + nm + ' 写这一章</b>' +
+      '<span>同一件事，在 ' + nm + ' 里的真实写法</span></div>' +
+      '<div class="bgn-code">' + S.codeBlock({ lang: lang.id, src: src }) + '</div>';
+    if (item.tokens && item.tokens.length) {
+      body += '<div class="bgn-tokens">' + item.tokens.map(function (t) {
+        return '<div class="bgn-token"><code>' + S.esc(t[0]) + '</code><p>' + S.esc(t[1]) + '</p></div>';
+      }).join('') + '</div>';
+    }
+    body += '<p class="langbridge__hint">对照上面的 Python 讲解看：概念一样，写法不同。' +
+      '把这段代码抄进练习场跑一遍，再试着改一个数字，你就真正掌握了它在 ' + nm + ' 里的用法。</p>' +
+      '</div>';
+    /* ch10 额外补一段「类」的对照，错误处理与类是同章两个主题 */
+    if (bgn === 'ch10' && prof.cls && prof.cls.code) {
+      body += '<div class="langbridge langbridge--sub">' +
+        '<div class="langbridge__head"><b>用 ' + nm + ' 写「类」</b>' +
+        '<span>把数据和操作打包在一起</span></div>' +
+        '<div class="bgn-code">' + S.codeBlock({ lang: lang.id, src: prof.cls.code }) + '</div>' +
+        '</div>';
+    }
+    return body;
+  }
+
   function learnerNav(si, li) {
     var n = flatIndex(si, li);
     var p = n > 0 ? flatAt(n - 1) : null;
@@ -284,7 +341,9 @@
       }
       slot.setAttribute('data-filled', '1');
       var ex = S.exampleDeep ? S.exampleDeep(prof, ls.bgn, lang) : '';
-      slot.innerHTML = '<div class="lec lec--bgn">' + fn(prof, lang) + ex + learnerNav(si, li) + '</div>';
+      var note = l1Note(ls.bgn, lang);
+      var bridge = l1Bridge(ls.bgn, prof, lang);
+      slot.innerHTML = '<div class="lec lec--bgn">' + note + fn(prof, lang) + bridge + ex + learnerNav(si, li) + '</div>';
       return;
     }
 
