@@ -9,7 +9,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>练习场 · SYNTAX</title>
 <meta name="description" content="在线编码练习场：支持站内 50 门语言的编译运行，JavaScript、Python、C、Rust、Go、Java、Kotlin、Swift 等直接运行，边学边练。">
-<link rel="stylesheet" href="assets/css/main.css?v=20261129r">
+<link rel="stylesheet" href="assets/css/main.css?v=20261129s">
+<link rel="stylesheet" href="assets/css/quiz.css?v=20261129s">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2317160f'/%3E%3Ctext x='5' y='23' font-family='monospace' font-size='18' fill='%23f7f4ed'%3E%5B%5D%3C/text%3E%3C/svg%3E">
 </head>
 <body>
@@ -52,11 +53,44 @@
 <main class="wrap">
   <section class="page-head" style="padding-bottom:34px">
     <div class="page-head__label">PLAYGROUND <span>/ 在线编码</span></div>
-    <h1>边学边练，<br>不用配<span class="nowrap">环境。</span></h1>
-    <p class="page-head__lede">选一门语言，写完直接运行。后端接了公共编译服务，站内绝大多数语言都能真编译、真执行；少数依赖商业运行时的语言会给你官方环境入口。</p>
+    <h1>刷题 + 编码，<br>一个页面<span class="nowrap">全搞定。</span></h1>
+    <p class="page-head__lede">49 门语言，每门 500+ 道实战题，答完立刻看详解、错题自动记录。想验证代码？下方在线编码区写完直接跑，双通道竞速取最快结果。</p>
   </section>
 
-  <section>
+  <!-- ============ 实战题库 ============ -->
+  <section class="quiz-sec" id="quizApp">
+    <div class="quiz-sec__head">
+      <div>
+        <div class="page-head__label">PRACTICE <span>/ 实战题库</span></div>
+        <h2 class="quiz-sec__title">选一门语言，<span class="nowrap">开始刷题。</span></h2>
+        <p class="quiz-sec__lede">49 门语言 · 每门 500+ 道 · 单选、判断、代码补全、概念配对。答完立刻看详解，错题自动记下来。</p>
+      </div>
+      <label class="quiz-langpick">
+        <span>练习语言</span>
+        <select id="quizLang" aria-label="选择练习语言"></select>
+      </label>
+    </div>
+
+    <div class="quiz-stats" id="quizStats"></div>
+    <div class="quiz-tags" id="quizTags"></div>
+    <div class="quiz-toolbar">
+      <div class="quiz-filters" id="quizFilters"></div>
+      <button type="button" class="quiz-reset" id="quizReset">清空记录</button>
+    </div>
+
+    <div class="quiz-card" id="quizCard"></div>
+
+    <div class="quiz-nav">
+      <button type="button" id="quizPrev">← 上一题</button>
+      <span id="quizPos">0 / 0</span>
+      <button type="button" id="quizNext">下一题 →</button>
+    </div>
+    <p class="quiz-tip">提示：按数字键 1–4 选项，← → 切题。进度与错题保存在本机浏览器。</p>
+  </section>
+
+  <section class="quiz-runner">
+    <div class="detail-sec__head"><h2>在线编码</h2><span>RUN</span></div>
+    <p class="quiz-runner__lede">刷题遇到想验证的代码，直接在这里写、这里跑。Wandbox 与 Judge0 双通道竞速，取最快结果；相同代码二次运行走缓存。</p>
     <div class="pg-wrap" id="pg">
       <div class="pg-pane">
         <div class="pg-bar">
@@ -146,12 +180,25 @@
   </div>
 </footer>
 
-<script src="assets/js/data/langs.js?v=20261129r"></script>
-<script src="assets/js/data/meta.js?v=20261129r"></script>
-<script src="assets/js/app.js?v=20261129r"></script>
-<script src="assets/js/page-playground.js?v=20261129r"></script>
-<script src="assets/js/compiler.js?v=20261129r"></script>
-<script src="assets/js/runner.js?v=20261129r"></script>
-<script src="assets/js/ai-tutor.js?v=20261129r"></script>
+<script src="assets/js/data/langs.js?v=20261129s"></script>
+<script src="assets/js/data/meta.js?v=20261129s"></script>
+<script src="assets/js/data/specs.js?v=20261129s"></script>
+<script src="assets/js/data/beginner-profiles.js?v=20261129s"></script>
+<script src="assets/js/data/beginner-py.js?v=20261129s"></script>
+<script src="assets/js/data/beginner-grammar-a.js?v=20261129s"></script>
+<script src="assets/js/data/beginner-grammar-b.js?v=20261129s"></script>
+<script src="assets/js/data/beginner-grammar-c.js?v=20261129s"></script>
+<script src="assets/js/data/beginner-grammar-d.js?v=20261129s"></script>
+<script src="assets/js/data/beginner-grammar-e.js?v=20261129s"></script>
+<script src="assets/js/data/beginner-grammar-f.js?v=20261129s"></script>
+<script src="assets/js/data/beginner-grammar-g.js?v=20261129s"></script>
+<script src="assets/js/data/beginner-grammar-h.js?v=20261129s"></script>
+<script src="assets/js/quiz-bank.js?v=20261129s"></script>
+<script src="assets/js/quiz.js?v=20261129s"></script>
+<script src="assets/js/app.js?v=20261129s"></script>
+<script src="assets/js/page-playground.js?v=20261129s"></script>
+<script src="assets/js/compiler.js?v=20261129s"></script>
+<script src="assets/js/runner.js?v=20261129s"></script>
+<script src="assets/js/ai-tutor.js?v=20261129s"></script>
 </body>
 </html>
