@@ -270,10 +270,11 @@
     if (!u) return '';
     var nm = S.esc(lang.name || lang.id);
     return '<div class="langnote">' +
-      '<b class="langnote__tag">通用通识课</b>' +
-      '<p>本章讲的是<b>所有编程语言通用的「' + S.esc(u.name) + '」概念</b>，为了把概念本身讲透，' +
-      '讲义主体统一用 <b>Python</b> 作演示语言——不是把你正在学的 ' + nm + ' 换成了 Python。' +
-      '你在 ' + nm + ' 里写同一件事的真实代码，放在本章末尾的「用 ' + nm + ' 写这一章」里。</p>' +
+      '<b class="langnote__tag">通用通识课 · 双轨</b>' +
+      '<p>本章讲<b>所有编程语言通用的「' + S.esc(u.name) + '」概念</b>。读法是：先看下面这段<b>用 ' + nm +
+      ' 写的完整代码</b>（你要学的语言的真实写法），再用正文把原理吃透。' +
+      '正文为了讲清概念本身，用 <b>Python</b> 作参考语言——里面每段 Python 代码都会标成「参考 · PYTHON」，' +
+      '它不是把你学的 ' + nm + ' 换成了 Python，而是帮你先看懂「这件事在做什么」。</p>' +
       '</div>';
   }
 
@@ -285,17 +286,25 @@
     if (!src) return '';
     var nm = S.esc(lang.name || lang.id);
     var body = '<div class="langbridge">' +
-      '<div class="langbridge__head"><b>用 ' + nm + ' 写这一章</b>' +
-      '<span>同一件事，在 ' + nm + ' 里的真实写法</span></div>' +
+      '<div class="langbridge__head"><b>先看你的语言：' + nm + ' 里的「' + S.esc(u.name) + '」</b>' +
+      '<span>这是完整可抄的写法，建议先扫一眼，再读下面的通用讲解</span></div>' +
       '<div class="bgn-code">' + S.codeBlock({ lang: lang.id, src: src }) + '</div>';
     if (item.tokens && item.tokens.length) {
       body += '<div class="bgn-tokens">' + item.tokens.map(function (t) {
         return '<div class="bgn-token"><code>' + S.esc(t[0]) + '</code><p>' + S.esc(t[1]) + '</p></div>';
       }).join('') + '</div>';
     }
-    body += '<p class="langbridge__hint">对照上面的 Python 讲解看：概念一样，写法不同。' +
-      '把这段代码抄进练习场跑一遍，再试着改一个数字，你就真正掌握了它在 ' + nm + ' 里的用法。</p>' +
-      '</div>';
+    body += '<p class="langbridge__hint">下面正文用 Python 讲通用原理，读的时候对照这段 ' + nm +
+      ' 代码看；把代码抄进练习场跑一遍、改一个数字，你就真正掌握了它在 ' + nm + ' 里的用法。</p>';
+    /* 第 7 章标题是「列表与字典」，但 BGN 只给了数组/列表。键值容器的差异必须讲清楚，
+       否则读者会以为「数组 == 字典」。 */
+    if (bgn === 'ch7') {
+      body += '<p class="langbridge__hint langbridge__hint--note">注意：上面演示的是<b>有序的列表 / 数组</b>。' +
+        '键值容器（字典 / Map / Hash）各语言差异很大——有内置字典的语言（Python dict、JS Map、Java HashMap、' +
+        'Go map、Ruby Hash、PHP 数组）直接用语言自带的即可；C 这类没有内置字典的，通常用结构体数组或哈希库模拟。' +
+        '具体写法见该语言的专章。</p>';
+    }
+    body += '</div>';
     /* ch10 额外补一段「类」的对照，错误处理与类是同章两个主题 */
     if (bgn === 'ch10' && prof.cls && prof.cls.code) {
       body += '<div class="langbridge langbridge--sub">' +
@@ -343,7 +352,10 @@
       var ex = S.exampleDeep ? S.exampleDeep(prof, ls.bgn, lang) : '';
       var note = l1Note(ls.bgn, lang);
       var bridge = l1Bridge(ls.bgn, prof, lang);
-      slot.innerHTML = '<div class="lec lec--bgn">' + note + fn(prof, lang) + bridge + ex + learnerNav(si, li) + '</div>';
+      /* 双轨结构：先给「本语言怎么写」（bridge），再读「通用概念的讲解」（fn，Python 作参考语言），
+         最后是拓展示例。这样非 Python 读者一打开就见到自己的语言，而不是连读 90% Python。 */
+      S.__curLang = lang.id;
+      slot.innerHTML = '<div class="lec lec--bgn">' + note + bridge + fn(prof, lang) + ex + learnerNav(si, li) + '</div>';
       return;
     }
 

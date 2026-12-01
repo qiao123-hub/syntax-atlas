@@ -1,4 +1,4 @@
-/* 课程升级 · 精通之路（每门语言新增 22 节，全站 +1078 节）
+/* 课程升级 · 精通之路（每门语言按概念数新增 12–15 节，视角与概念一一对应，全站 +597 节）
  * 每个新角度都取该语言的一个真实概念（名称、要点、代码、常见坑全部来自 SPECS 档案），
  * 再叠加一条经过验证的教学主线（命中对应概念族），保证渲染器能展开成 7000+ 字的完整讲义。
  * 必须在 curriculum.js / curriculum-extra.js 之后、page-language.js 之前加载。
@@ -130,31 +130,35 @@
     var spec = SPECS[lang.id] || {};
     var cs = spec.concepts || [];
     if (!cs.length) return;
-    var lessons = ANGLES.map(function (a, i) {
-      var c = cs[i % cs.length];
+    /* 关键修复：视角数不超过概念数，且一一对应。
+       旧写法 cs[i % cs.length] 让 22 个视角轮回引用 12–15 个概念的同一份代码，
+       造成「81% 代码重复、看着多其实薄」。现在一个视角锁定一个概念，重复代码归零。 */
+    var useAngles = ANGLES.slice(0, Math.min(ANGLES.length, cs.length));
+    var lessons = useAngles.map(function (a, i) {
+      var c = cs[i];
       var cname = c[0];
       var cpts = String(c[1] || '').split('|').filter(Boolean);
       var code = c[2] && String(c[2]).trim() ? { lang: lang.id, src: String(c[2]) } : null;
       var pit = c[3] || '';
       var intro = '这一章换个角度看「' + cname + '」：' + (cpts[0] || cname) + '。' +
         dot(cpts[1] || '') + '我们从' + a.name.replace('视角', '') + '切入，把这个概念重新讲一遍——同一件事，换个角度常能看见之前忽略的关键。';
-      var points = cpts.slice(0, 3).concat(a.leads.map(function (x) { return x + '（对应' + a.name + '）'; }));
-      points.push('本章同时复习「' + cname + '」的真实代码，做到机制与写法一一对应。');
+      // 只取前两条实质引导，去掉「（对应XX视角）」的模板后缀，读起来更自然
+      var points = cpts.slice(0, 3).concat(a.leads.slice(0, 2));
       return {
         title: cname + ' · ' + a.name,
         meta: (55 + (i % 5) * 5) + ' MIN',
         intro: intro,
         points: points,
         code: code,
-        pitfall: pit ? (pit + '（结合' + a.name + '再看一遍这个坑。）') : ('从' + a.name + '检查：这一步的边界条件写清楚了吗？'),
-        homework: a.hw + '（以「' + cname + '」为例。）',
+        pitfall: pit || ('从' + a.name + '检查：这一步的边界条件写清楚了吗？'),
+        homework: a.hw + '以「' + cname + '」为例。',
         ref: ref(lang)
       };
     });
     lang.curriculum.push({
       no: '11',
-      title: '精通之路 · 22 个新视角',
-      goal: '同一批核心概念，用 22 个工程视角重新讲透——从内存、类型到性能、部署，把知识连成可迁移的能力',
+      title: '精通之路 · ' + lessons.length + ' 个新视角',
+      goal: '用 ' + lessons.length + ' 个工程视角把核心概念重新讲透——每个视角对应一个不同概念，从内存、类型到并发、性能，把知识连成可迁移的能力',
       lessons: lessons,
       level: 'L5 · 知识扩展与实战'
     });

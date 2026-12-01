@@ -14,7 +14,15 @@
   }
   function code(src, lang) {
     if (!src) return '';
-    return '<div class="bgn-code">' + S.codeBlock({ lang: lang, src: src }) + '</div>';
+    /* 双轨标注：L1 通用课正文用 Python 演示概念。当读者正在学的是别的语言时，
+       把这些 Python 代码块显式标成「参考 · PYTHON」，避免读者误以为整章只教 Python。
+       __curLang 由 page-language.js 在渲染该语言讲稿时设置。 */
+    var cur = (S && S.__curLang) || '';
+    var isPy = /^(python|py)$/.test(String(lang || '').toLowerCase());
+    var isRef = cur && !/^(python|py)$/.test(cur) && isPy;
+    var refLabel = isRef ? '参考 · PYTHON' : '';
+    return '<div class="bgn-code' + (isRef ? ' bgn-code--ref' : '') + '">' +
+      S.codeBlock({ lang: lang, src: src, refLabel: refLabel }) + '</div>';
   }
   /* 取当前语言的真实示例代码（card/esc/cart）。
      数据来自 l1-samples.js，由各语言真实输出语句生成，避免把 Python 代码贴成本语言的标签。

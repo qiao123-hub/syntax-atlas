@@ -1701,3 +1701,15 @@ section { position: relative; }
 .langbridge__hint { font-size: 12.5px; line-height: 1.8; color: #5f6b63; margin: 14px 0 0; }
 .langbridge .bgn-code { margin: 10px 0; }
 @media (max-width: 640px) { .langnote, .langbridge { padding: 14px; } }
+
+/* L1 双轨：Python 参考代码块视觉降级，与「本语言代码」区分 */
+.code--ref { border-left: 3px solid #cbb98f; }
+.code--ref .code__bar > span:first-child { color: #b5854a; }
+.code--ref pre { opacity: .94; }
+.bgn-code--ref { margin: 10px 0; }
+.langbridge__hint--note {
+  margin-top: 10px; padding: 10px 12px; background: #fbf6ea;
+  border: 1px solid #e8dcc2; border-radius: 6px; color: #6b5c3f;
+}
+/* 本语言速查卡前置后，顶部与通识说明之间留白 */
+.l1quick + .lec__sec, .langbridge + .lec__sec { margin-top: 8px; }

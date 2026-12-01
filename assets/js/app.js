@@ -225,30 +225,43 @@
     return String(src || '').split('\n').map(function (line) {
       var t = line.trim();
       if (/#include\s*</.test(t)) return line; // C/C++ 预处理指令，不是注释
-      if (/^(python|py|bash|sh|shell|ruby|perl|r|julia|yaml|toml|make)$/.test(l)) {
+      if (/^(python|py|bash|sh|shell|ruby|perl|r|julia|elixir|yaml|toml|make)$/.test(l)) {
         if (/^#/.test(t)) return '';
         return line.replace(/\s+#.*$/, '');
       }
-      if (/^(cpp|c|c\+\+|java|js|javascript|ts|typescript|go|rust|kotlin|swift|csharp|php|dart|scala|objectivec)$/.test(l)) {
+      if (/^(cpp|c|c\+\+|java|js|javascript|ts|typescript|go|rust|kotlin|swift|csharp|php|dart|scala|objectivec|groovy)$/.test(l)) {
         if (/^\/\//.test(t) || /^\/\*/.test(t) || /^\*/.test(t)) return '';
         return line.replace(/\s*\/\/.*$/, '');
       }
-      if (/^(sql|lua)$/.test(l)) return line.replace(/\s*--.*$/, '');
+      if (/^(sql|lua|haskell|hs)$/.test(l)) return line.replace(/\s*--.*$/, '');
       return line;
     }).join('\n');
   }
   function snippetRunState(lang, src) {
     var l = String(lang || '').toLowerCase();
     var eff = effectiveCode(lang, src);
-    if (/^(python|py)$/.test(l) &&
-        /\b(?:import|from)\s+(pandas|numpy|fastapi|pytest|flask|django|requests|tensorflow|torch|scipy|matplotlib|sklearn|sqlalchemy|pydantic|httpx|uvicorn|starlette|bs4|selenium|cv2)\b/.test(eff)) {
-      return 'deps';
+    /* 第三方依赖：在线沙箱只装了各语言标准库，其它包一律跑不起来。
+       用语言表维护，每条 [语言匹配, 依赖特征正则]，命中即判定为 deps。
+       正则锚定 import/require/using 等关键字，避免误伤普通标识符。 */
+    var DEPS = [
+      [/^(python|py)$/, /\b(?:import|from)\s+(pandas|numpy|fastapi|pytest|flask|django|requests|tensorflow|torch|scipy|matplotlib|seaborn|sklearn|sqlalchemy|pydantic|httpx|aiohttp|uvicorn|starlette|bs4|selenium|cv2|PIL|psycopg2|redis|celery|boto3)\b/],
+      [/^java$/, /\bimport\s+(?:org\.(?:junit|mockito|assertj|springframework|hamcrest|apache)|com\.(?:google|fasterxml|squareup|typesafe))/],
+      [/^(kotlin|kt)$/, /\bimport\s+(?:kotlinx\.(?:coroutines|serialization)|androidx\.|android\.|retrofit2|okhttp3|com\.squareup|io\.ktor|org\.jetbrains\.(?:exposed|compose))/],
+      [/^php$/, /(?:vendor\/autoload|use\s+(?:GuzzleHttp|Symfony|Psr|Monolog|Doctrine|Illuminate|Laravel)\\)/],
+      [/^(julia|jl)$/, /^\s*using\s+(?:BenchmarkTools|DataFrames|DifferentialEquations|Plots|Flux|MLJ|MLJBase|CSV|HTTP|JSON|JuMP|Gadfly|StatsBase|Distributions|ForwardDiff|Zygote)\b/m],
+      [/^(perl|pl)$/, /^\s*use\s+(?:JSON(?:::XS)?|DBI|DBD::|Moose|Moo|Try::Tiny|LWP::|Text::CSV|DateTime|Mojolicious|Dancer)\b/m],
+      [/^groovy$/, /\bimport\s+(?:spock|org\.spock|com\.example)/],
+      [/^(ruby|rb)$/, /^\s*(?:require|require_relative)\s+['"](?:sinatra|rails|rspec|active_record|nokogiri|httparty|faraday|sidekiq|devise)/m],
+      [/^scala$/, /\bimport\s+(?:akka|zio|cats\.effect|monix|play\.api|slick|doobie)/],
+      [/^(elixir|ex)$/, /\b(?:import|alias|use|require)\s+(?:Ecto|Phoenix|Plug|GenServer|Supervisor)/],
+      [/^(haskell|hs)$/, /\bimport\s+(?:Data\.Text|Control\.Monad\.State|Network\.HTTP|Test\.Hspec|Aeson|Conduit)/],
+      [/^(objectivec|objc|m)$/, /#import\s+[<"](?:AFNetworking|SDWebImage|ReactiveObjC|Masonry|YYKit)/]
+    ];
+    for (var di = 0; di < DEPS.length; di++) {
+      if (DEPS[di][0].test(l) && DEPS[di][1].test(eff)) return 'deps';
     }
-    if (l === 'java') {
-      if (/\bimport\s+org\.(junit|mockito|assertj|springframework|hamcrest)/.test(eff) ||
-          /^\s*module\s+[\w.]+\s*\{/m.test(eff)) return 'deps';
-      if (/module-info\.java/.test(String(src || ''))) return 'multi-file';
-    }
+    if (l === 'java' && /^\s*module\s+[\w.]+\s*\{/m.test(eff)) return 'deps';
+    if (l === 'java' && /module-info\.java/.test(String(src || ''))) return 'multi-file';
     if (l === 'rust' && /&\w+\[0\]/.test(eff) && /\w+\.push\s*\(/.test(eff)) return 'expected-fail';
     if (/^(c|cpp|c\+\+)$/.test(l) && /#include\s*</.test(eff) && !/\bmain\s*\(/.test(eff)) return 'no-entry';
     return 'ok';
@@ -306,7 +319,10 @@
     if (!code) return '';
     var lang = detectCodeLang(code.lang || 'js', code.src);
     var term = isTerminalSeq(lang, code.src);
-    var label = term ? 'TERMINAL' : String(lang).toUpperCase();
+    // code.refLabel：当这段是「参考语言」示例（如 L1 通用课里给非 Python 页面看的 Python 代码）时，
+    // 标签显示为「参考 · PYTHON」，让读者一眼分清「这是参考」和「这是你要学的语言」。
+    var label = term ? 'TERMINAL' : (code.refLabel ? String(code.refLabel) : String(lang).toUpperCase());
+    var codeCls = 'code' + (code.refLabel ? ' code--ref' : '');
     var sr = snippetRunState(lang, code.src);          // 代码块级：逐块判定，不再只看语言
     var runnable = !term && canRunOnline(lang) && sr === 'ok';
     // 优先级：终端命令 > 代码块不可运行（依赖/预期失败/缺入口）> 语言不支持 > 运行按钮
@@ -320,7 +336,7 @@
     } else {
       act = '<span class="code__tag" title="该语言的在线运行环境暂不可用">在线运行暂不可用</span>';
     }
-    return '<div class="code" data-lang="' + esc(lang) + '"' + (term ? ' data-term="1"' : '') + '>' +
+    return '<div class="' + codeCls + '" data-lang="' + esc(lang) + '"' + (term ? ' data-term="1"' : '') + '>' +
       '<div class="code__bar"><span>' + esc(label) + '</span>' +
       '<span class="code__acts">' + act +
         '<button class="code__copy" type="button" data-copy>复制</button>' +
@@ -610,6 +626,7 @@
     codeBlock: codeBlock,
     detectCodeLang: detectCodeLang,
     canRunOnline: canRunOnline,
+    snippetRunState: snippetRunState,
     highlight: highlight,
     LANGS_LABEL: LANG_LABEL,
     toast: toast,
